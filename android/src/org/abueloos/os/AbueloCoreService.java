@@ -409,7 +409,9 @@ public final class AbueloCoreService extends Service {
         synchronized (RemoteStore.VOLUME_LOCK) {
             VolumeLevels levels = RemoteStore.volumeLevels(c);
             boolean exact = RemoteStore.volumeApplyPending(c);
-            VolumeLevels.enforce(STREAM_LIMITS.over(new AndroidStreams(audio)), VOLUME_GROUPS, levels, exact);
+            // Side keys free: her own lower is kept down to LOWEST; a new family order still sets its levels once.
+            VolumeLevels floor = !exact && AbueloStore.volumeKeysFree(c) ? VolumeLevels.LOWEST : levels;
+            VolumeLevels.enforce(STREAM_LIMITS.over(new AndroidStreams(audio)), VOLUME_GROUPS, floor, exact);
             // Cleared even if a stream refused: a flag left set would undo her own raise every tick.
             if (exact) RemoteStore.clearVolumeApplyPending(c);
         }

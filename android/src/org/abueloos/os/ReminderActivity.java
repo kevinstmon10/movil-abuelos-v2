@@ -341,7 +341,7 @@ public final class ReminderActivity extends Activity {
      */
     private void speakInsteadOfSheet(int spokenRes) {
         VoiceSpeaker.stop();
-        if (!AbueloStore.isTemporaryQuietActive(this)) VoiceSpeaker.speak(this, getString(spokenRes));
+        if (!AbueloStore.isTemporaryQuietActive(this)) VoiceSpeaker.speakAlways(this, getString(spokenRes));
     }
 
     @Override

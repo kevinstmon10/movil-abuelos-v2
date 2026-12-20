@@ -1,0 +1,84 @@
+package org.abueloos.os;
+
+import java.security.SecureRandom;
+import java.util.Arrays;
+import java.util.List;
+
+/** Plain-JVM checks for the family panel's rules (FamilyRules): the secret number and the contacts kept on the phone. */
+public final class FamilyRulesSelfTest {
+    private static int failures = 0;
+
+    public static void main(String[] args) {
+        secretNumber();
+        contactNames();
+        contactPhones();
+        contactOrder();
+        medicines();
+        if (failures > 0) {
+            System.out.println("FAMILY RULES SELFTEST FAILED: " + failures);
+            System.exit(1);
+        }
+        System.out.println("FAMILY RULES SELFTEST OK");
+    }
+
+    private static void secretNumber() {
+        String record = FamilyRules.newPinRecord("1234", new SecureRandom());
+        check("pin right", FamilyRules.pinMatches(record, "1234"));
+        check("pin wrong", !FamilyRules.pinMatches(record, "1235"));
+        check("pin damaged record", !FamilyRules.pinMatches("v1:x", "1234"));
+        check("pin not 4 digits", FamilyRules.newPinRecord("12a4", new SecureRandom()) == null);
+        check("lock 1 = 5 min", FamilyRules.lockoutMs(1) == 5 * 60_000L);
+        check("lock 2 = 10 min", FamilyRules.lockoutMs(2) == 10 * 60_000L);
+        check("lock capped at 24 h", FamilyRules.lockoutMs(50) == 24 * 3_600_000L);
+    }
+
+    private static void contactNames() {
+        check("name trimmed", "Ana María".equals(FamilyRules.cleanContactName("  Ana   María ")));
+        check("name empty", FamilyRules.cleanContactName("   ") == null);
+        check("name null", FamilyRules.cleanContactName(null) == null);
+        check("name 40 ok", FamilyRules.cleanContactName("a".repeat(40)) != null);
+        check("name 41 refused", FamilyRules.cleanContactName("a".repeat(41)) == null);
+        check("name control refused", FamilyRules.cleanContactName("Ana\u0007") == null);
+    }
+
+    private static void contactPhones() {
+        check("phone spaces", "600123456".equals(FamilyRules.cleanContactPhone("600 12 34 56")));
+        check("phone dashes and brackets", "+34600123456".equals(FamilyRules.cleanContactPhone("+34 (600) 123-456")));
+        check("phone 00 becomes +", "+34600123456".equals(FamilyRules.cleanContactPhone("0034 600 123 456")));
+        check("phone short 112", "112".equals(FamilyRules.cleanContactPhone("112")));
+        check("phone too short", FamilyRules.cleanContactPhone("12") == null);
+        check("phone too long", FamilyRules.cleanContactPhone("1234567890123456") == null);
+        check("phone letters", FamilyRules.cleanContactPhone("600ABC456") == null);
+        check("phone plus in middle", FamilyRules.cleanContactPhone("600+123") == null);
+        check("phone empty", FamilyRules.cleanContactPhone("") == null);
+    }
+
+    private static void contactOrder() {
+        List<String> list = Arrays.asList("a", "b", "c");
+        check("move up", FamilyRules.movedOneStep(list, 1, -1).equals(Arrays.asList("b", "a", "c")));
+        check("move down", FamilyRules.movedOneStep(list, 1, 1).equals(Arrays.asList("a", "c", "b")));
+        check("first cannot go up", FamilyRules.movedOneStep(list, 0, -1).equals(list));
+        check("last cannot go down", FamilyRules.movedOneStep(list, 2, 1).equals(list));
+        check("bad index unchanged", FamilyRules.movedOneStep(list, 7, 1).equals(list));
+        check("original untouched", list.equals(Arrays.asList("a", "b", "c")));
+    }
+
+    private static void medicines() {
+        check("title trimmed", "Pastilla de la tensión".equals(FamilyRules.cleanMedicineTitle(" Pastilla de la  tensión ")));
+        check("title empty", FamilyRules.cleanMedicineTitle("") == null);
+        check("title 41 refused", FamilyRules.cleanMedicineTitle("a".repeat(41)) == null);
+        check("time padded", "08:05".equals(FamilyRules.timeHm(8, 5)));
+        check("time last minute", "23:59".equals(FamilyRules.timeHm(23, 59)));
+        check("time midnight", "00:00".equals(FamilyRules.timeHm(0, 0)));
+        check("time hour 24", FamilyRules.timeHm(24, 0) == null);
+        check("time minute 60", FamilyRules.timeHm(10, 60) == null);
+        check("time negative", FamilyRules.timeHm(-1, 0) == null);
+    }
+
+    private static void check(String name, boolean ok) {
+        if (!ok) {
+            failures++;
+            System.out.println("FAIL " + name);
+        }
+    }
+}

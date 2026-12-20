@@ -490,7 +490,7 @@ public final class NoticeActivity extends Activity {
         if (number == null) return;
         if (StatusCenter.isInCall(this)) {
             // Dialling now would put the call she is on hold: say why instead (a direct answer, D22).
-            VoiceSpeaker.speak(this, getString(R.string.notice_call_busy));
+            VoiceSpeaker.speakAlways(this, getString(R.string.notice_call_busy));
             return;
         }
         cancelWaitingSpeech();
@@ -684,11 +684,11 @@ public final class NoticeActivity extends Activity {
         cancelWaitingSpeech();
         ownSpeech = true;
         if (item.isMissedCall()) {
-            VoiceSpeaker.speak(this, callSentence());
+            VoiceSpeaker.speakAlways(this, callSentence());
         } else if (item.isEvent()) {
-            VoiceSpeaker.speak(this, eventSentence());
+            VoiceSpeaker.speakAlways(this, eventSentence());
         } else {
-            VoiceSpeaker.speak(this, pageSpoken(pager == null ? 0 : pager.index()));
+            VoiceSpeaker.speakAlways(this, pageSpoken(pager == null ? 0 : pager.index()));
         }
     }
 

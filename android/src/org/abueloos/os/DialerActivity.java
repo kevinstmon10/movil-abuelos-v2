@@ -622,7 +622,7 @@ public final class DialerActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
             Log.w(TAG, "no activity could call a code", e);
-            VoiceSpeaker.speak(this, getString(R.string.dialer_call_failed_spoken));
+            VoiceSpeaker.speakAlways(this, getString(R.string.dialer_call_failed_spoken));
         }
     }
 

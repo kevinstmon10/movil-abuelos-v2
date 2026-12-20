@@ -175,7 +175,7 @@ public final class PhotosActivity extends Activity {
             TitleBar bar = TitleBar.find(this);
             if (bar != null) bar.setSubtitle(getString(R.string.photos_charging));
             pager.setVisibility(View.INVISIBLE);
-            VoiceSpeaker.speakAmbient(this, getString(R.string.photos_slideshow_spoken));
+            if (AbueloStore.tapVoiceOn(this)) VoiceSpeaker.speakAmbient(this, getString(R.string.photos_slideshow_spoken));
         }
         // Decode at the frame's real size, so wait for the first layout.
         frame.post(() -> {

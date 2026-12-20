@@ -227,7 +227,7 @@ public final class Sheet {
         private void showAndSay(int n) {
             Log.i(TAG, "countdown: " + n);
             digit.setText(String.valueOf(n));
-            VoiceSpeaker.speak(a, numberWord(n));
+            VoiceSpeaker.speakAlways(a, numberWord(n));
         }
 
         /** NO LLAMAR, or back. */
@@ -235,7 +235,7 @@ public final class Sheet {
             if (done) return;
             Log.i(TAG, "countdown: cancelled by her");
             finish();
-            VoiceSpeaker.speak(a, a.getString(R.string.kit_countdown_cancel_spoken));
+            VoiceSpeaker.speakAlways(a, a.getString(R.string.kit_countdown_cancel_spoken));
             if (onCancel != null) onCancel.run();
         }
 
@@ -254,7 +254,7 @@ public final class Sheet {
             Log.i(TAG, "countdown: cancelled, " + (inCall ? "a call" : "she left the screen"));
             finish();
             // Never talk over a ringing or active call; otherwise say plainly that no call was made.
-            if (!inCall) VoiceSpeaker.speak(a, a.getString(R.string.kit_countdown_cancel_spoken));
+            if (!inCall) VoiceSpeaker.speakAlways(a, a.getString(R.string.kit_countdown_cancel_spoken));
             if (onCancel != null) onCancel.run();
         }
 

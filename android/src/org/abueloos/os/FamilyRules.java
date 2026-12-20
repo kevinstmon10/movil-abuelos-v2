@@ -405,4 +405,62 @@ final class FamilyRules {
     static long happenedAtForUpload(long timestampMs, long expiredAtMs) {
         return Math.min(timestampMs, expiredAtMs);
     }
+
+    // ---- Contacts edited on the phone (family panel, phone without the cloud) -----------------
+
+    /** Contacts the panel lets the family keep on the phone (the cloud caps faces at 60 too). */
+    static final int MAX_CONTACTS = 60;
+    static final int CONTACT_NAME_MAX = 40;
+
+    /** Trimmed, inner spaces collapsed, 1-40 characters, no control characters; null otherwise. */
+    static String cleanContactName(String raw) {
+        return cleanLabel(raw, CONTACT_NAME_MAX);
+    }
+
+    // ---- Medicines edited on the phone (same rule: only without the cloud) --------------------
+
+    static final int MAX_MEDICINES = 30;
+    static final int MEDICINE_TITLE_MAX = 40;
+
+    /** Same shape as a contact's name: «Pastilla de la tensión». */
+    static String cleanMedicineTitle(String raw) {
+        return cleanLabel(raw, MEDICINE_TITLE_MAX);
+    }
+
+    /** "HH:mm" as the scheduler reads it; null outside 00:00-23:59. */
+    static String timeHm(int hour, int minute) {
+        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+        return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+    }
+
+    private static String cleanLabel(String raw, int max) {
+        if (raw == null) return null;
+        String s = raw.replaceAll("\\s+", " ");
+        for (int i = 0; i < s.length(); i++) if (Character.isISOControl(s.charAt(i))) return null;
+        s = s.trim();
+        if (s.isEmpty() || s.codePointCount(0, s.length()) > max) return null;
+        return s;
+    }
+
+    /**
+     * Spaces, dots, dashes, slashes and brackets dropped; an optional leading + (or 00, which
+     * becomes +); then 3-15 digits, so short numbers such as 112 pass. Null otherwise.
+     */
+    static String cleanContactPhone(String raw) {
+        if (raw == null) return null;
+        String s = raw.replaceAll("[\\s.()/\\-]", "");
+        if (s.startsWith("00")) s = "+" + s.substring(2);
+        String digits = s.startsWith("+") ? s.substring(1) : s;
+        if (!digits.matches("[0-9]{3,15}")) return null;
+        return s;
+    }
+
+    /** A copy with the item at index swapped one step (delta -1 up, +1 down); out of range: unchanged. */
+    static <T> List<T> movedOneStep(List<T> list, int index, int delta) {
+        List<T> out = new ArrayList<>(list);
+        int to = index + delta;
+        if (index < 0 || index >= out.size() || to < 0 || to >= out.size() || Math.abs(delta) != 1) return out;
+        Collections.swap(out, index, to);
+        return out;
+    }
 }

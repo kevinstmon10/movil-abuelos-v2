@@ -147,7 +147,7 @@ final class PowerWatcher extends BroadcastReceiver {
             return;
         }
         warningWaiting = false;
-        VoiceSpeaker.speak(app, lowBatterySentence(app));
+        VoiceSpeaker.speakAlways(app, lowBatterySentence(app));
     }
 
     /** Nobody is talking: no call, no voice, no sheet, no medicine or notice screen in front. */
@@ -180,7 +180,7 @@ final class PowerWatcher extends BroadcastReceiver {
         }
         if (!isQuietMoment()) return;
         lastPlugAnswerAt = now;
-        VoiceSpeaker.speak(app, app.getString(R.string.power_plugged));
+        VoiceSpeaker.speak(app, app.getString(R.string.power_plugged)); // a confirmation: silent with «Voz al tocar» off
     }
 
     /** Opens the photo frame only when she is resting on the home screen and nothing needs her. */

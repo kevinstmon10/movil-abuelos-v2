@@ -708,7 +708,8 @@ public final class Ui {
      * mute-bell popup: VOLUME_UP raises what is sounding now (the call, the ringing, the radio),
      * VOLUME_DOWN and MUTE do nothing, so she can never go below the family's minimum
      * (docs/REMOTE_ORDERS.md, set_volume). In quiet mode (vibrate) nothing is raised, since
-     * raising the ring would bring the sound back in church or at the doctor.
+     * raising the ring would bring the sound back in church or at the doctor. With the family's
+     * «Botones de volumen» switch on, both keys work and show Android's slider, down to VolumeLevels.LOWEST.
      */
     public static boolean blockVolumeKeys(Context c, android.view.KeyEvent event) {
         if (event == null) return false;
@@ -717,6 +718,13 @@ public final class Ui {
                 || code == android.view.KeyEvent.KEYCODE_VOLUME_MUTE
                 || code == android.view.KeyEvent.KEYCODE_VOLUME_UP) {
             if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                if (AbueloStore.volumeKeysFree(c) && code != android.view.KeyEvent.KEYCODE_VOLUME_MUTE) {
+                    // The family switched the side keys on: up and down, with Android's slider so she sees it.
+                    adjustSoundingVolume(c, code == android.view.KeyEvent.KEYCODE_VOLUME_UP
+                            ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
+                    AbueloCoreService.enforceSafeState(c, "hardware_vol_key"); // never below LOWEST
+                    return true;
+                }
                 AbueloCoreService.enforceSafeState(c, "hardware_vol_key");
                 if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP) raiseSoundingVolume(c);
             }
@@ -727,13 +735,18 @@ public final class Ui {
 
     /** One step up on the stream Android picks for the side keys now; no on-screen slider. */
     private static void raiseSoundingVolume(Context c) {
+        adjustSoundingVolume(c, AudioManager.ADJUST_RAISE, 0);
+    }
+
+    /** One step on the stream Android picks for the side keys now; nothing in quiet mode (vibrate). */
+    private static void adjustSoundingVolume(Context c, int direction, int flags) {
         if (AbueloStore.isTemporaryQuietActive(c)) return;
         AudioManager audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         if (audio == null || audio.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
         try {
-            audio.adjustSuggestedStreamVolume(AudioManager.ADJUST_RAISE, AudioManager.USE_DEFAULT_STREAM_TYPE, 0);
+            audio.adjustSuggestedStreamVolume(direction, AudioManager.USE_DEFAULT_STREAM_TYPE, flags);
         } catch (RuntimeException e) {
-            Log.w(TAG, "volume up refused: " + e.getClass().getSimpleName());
+            Log.w(TAG, "volume change refused: " + e.getClass().getSimpleName());
         }
     }
 }

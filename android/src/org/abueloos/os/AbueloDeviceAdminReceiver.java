@@ -68,14 +68,32 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             "com.orange.aura.oobe",
             "com.aura.oobe.vodafone",
             "com.motorola.brapps",
-            "com.facebook.katana",
             "com.facebook.appmanager",
             "com.facebook.system",
             "com.facebook.services",
-            "com.instagram.android",
             "com.google.android.videos",
-            "com.google.android.apps.youtube.music"
+            "com.google.android.apps.youtube.music",
+            // Telcel / Claro (Mexico) preloads: shop, games and storage she never needs
+            "com.telcel.contenedor",       // Telcel
+            "com.speedymovil.wire",        // Mi Telcel
+            "com.telcel.imk",              // Claro música
+            "com.dla.android",             // Claro video
+            "com.clarodrive.android",      // Claro drive
+            "com.gameloft.android.gdc",    // Claro juegos
+            // Samsung extras that run in the background and ask for updates she never needs
+            "com.samsung.android.bixby.agent",   // Bixby
+            "com.samsung.android.bixby.wakeup",  // «Hi Bixby» listening
+            "com.samsung.android.game.gamehome", // Game Launcher
+            "com.samsung.android.app.tips",      // Consejos
+            "com.sec.android.app.samsungapps",   // Galaxy Store
+            "com.samsung.android.arzone",        // Zona AR
+            "com.samsung.android.voc",           // Samsung Members
+            "com.samsung.memberswallet",         // Santander wallet preload
+            "com.handmark.expressweather"        // preloaded weather
     };
+
+    /** Hidden by older builds; now the family may put them on her home screen, so shown again. */
+    private static final String[] SHOWN_AGAIN = {"com.facebook.katana", "com.instagram.android"};
 
     /**
      * Strictly whitelisted packages allowed inside LockTask kiosk mode.
@@ -208,6 +226,13 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             for (String junk : HIDDEN_APPS) {
                 try {
                     dpm.setApplicationHidden(admin, junk, true);
+                } catch (RuntimeException ignored) {}
+            }
+            // ...but never undo the family's own «ocultar» order (RemoteApps.hide).
+            for (String app : SHOWN_AGAIN) {
+                if (RemoteStore.hiddenPackages(c).contains(app)) continue;
+                try {
+                    dpm.setApplicationHidden(admin, app, false);
                 } catch (RuntimeException ignored) {}
             }
 

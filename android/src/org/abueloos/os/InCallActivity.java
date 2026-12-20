@@ -668,7 +668,7 @@ public final class InCallActivity extends Activity {
                 said = getString(R.string.call_said_local);
                 break;
         }
-        if (!AbueloStore.isTemporaryQuietActive(this)) VoiceSpeaker.speak(this, said); // quiet: the card only
+        if (!AbueloStore.isTemporaryQuietActive(this)) VoiceSpeaker.speakAlways(this, said); // quiet: the card only
     }
 
     private void retryCall(Key key, String number) {

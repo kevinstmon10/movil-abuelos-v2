@@ -29,7 +29,14 @@ public final class VoiceSpeaker {
 
     private VoiceSpeaker() {}
 
+    /** Spoken feedback of her taps: silent when the family turned «Voz al tocar» off. */
     public static synchronized void speak(Context c, String text) {
+        if (!AbueloStore.tapVoiceOn(c)) return;
+        begin(c, text, false, null);
+    }
+
+    /** Spoken even with «Voz al tocar» off: who is calling, a medicine, the urgent countdown, a message she opens, low battery. */
+    public static synchronized void speakAlways(Context c, String text) {
         begin(c, text, false, null);
     }
 

@@ -247,7 +247,7 @@ public final class AskActivity extends Activity {
 
     void sayMessage(String text) {
         screen.showMessage(text);
-        VoiceSpeaker.speak(this, text); // the answer to her own tap
+        VoiceSpeaker.speakAlways(this, text); // the answer to her own tap
     }
 
     private void openRadioNow() {

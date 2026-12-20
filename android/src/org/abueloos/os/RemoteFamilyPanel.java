@@ -2,13 +2,18 @@ package org.abueloos.os;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -96,10 +101,7 @@ final class RemoteFamilyPanel {
         List<RemoteStore.CustomButton> buttons = RemoteStore.buttons(a);
         col.addView(subHeader(a, AppText.get(R.string.own_buttons) + buttons.size() + AppText.get(R.string.of_count)
                 + RemoteStore.MAX_BUTTONS + "):"));
-        if (buttons.isEmpty()) {
-            col.addView(FamilyPanelViews.paragraph(a, AppText.get(R.string.none_buttons)));
-            return;
-        }
+        if (buttons.isEmpty()) col.addView(FamilyPanelViews.paragraph(a, AppText.get(R.string.none_buttons)));
         for (RemoteStore.CustomButton b : buttons) {
             String what = b.isWeb() ? b.url : PackageOps.appLabel(a, b.packageName);
             addBtn(a, col, AppText.get(R.string.remove_button) + b.label + "» · " + what, () -> {
@@ -109,6 +111,48 @@ final class RemoteFamilyPanel {
                 rerender.run();
             });
         }
+        if (buttons.size() < RemoteStore.MAX_BUTTONS) {
+            addBtn(a, col, AppText.get(R.string.add_app_button), () -> pickAppForHome(a, rerender));
+        }
+    }
+
+    /** Every app she could open that has no button yet (never a way out of the kiosk); one tap puts it on Home. */
+    private static void pickAppForHome(Activity a, Runnable rerender) {
+        FamilyActivity panel = a instanceof FamilyActivity ? (FamilyActivity) a : null;
+        if (panel == null || !panel.panelOpen()) return;
+        PackageManager pm = a.getPackageManager();
+        List<String> homes = RemoteApps.factoryHomes(a);
+        java.util.Set<String> taken = RemoteStore.buttonPackages(a);
+        java.util.Map<String, String> byLabel = new java.util.TreeMap<>(java.text.Collator.getInstance(Language.locale()));
+        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for (ResolveInfo ri : pm.queryIntentActivities(main, 0)) {
+            String pkg = ri.activityInfo.packageName;
+            if (pkg.equals(a.getPackageName()) || taken.contains(pkg) || RemoteApps.neverInKiosk(pkg, homes)) continue;
+            byLabel.put(ri.loadLabel(pm).toString() + "\u0000" + pkg, pkg);
+        }
+        if (byLabel.isEmpty()) {
+            Toast.makeText(a, AppText.get(R.string.no_apps_for_home), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<String> pkgs = new ArrayList<>(byLabel.values());
+        String[] labels = new String[pkgs.size()];
+        int i = 0;
+        for (String key : byLabel.keySet()) labels[i++] = key.substring(0, key.indexOf('\u0000'));
+        panel.showTracked(new AlertDialog.Builder(a)
+                .setTitle(AppText.get(R.string.add_app_button))
+                .setItems(labels, (d, which) -> {
+                    if (!panel.panelOpen()) return;
+                    RemoteOrder.Outcome out = RemoteApps.addAppButton(a, pkgs.get(which), labels[which], "");
+                    if (RemoteOrder.Outcome.DONE.equals(out.status)) {
+                        RemoteInventory.requestUploadIfChanged(a);
+                        Toast.makeText(a, AppText.get(R.string.app_button_added) + labels[which], Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(a, out.result, Toast.LENGTH_LONG).show();
+                    }
+                    rerender.run();
+                })
+                .setNegativeButton(R.string.family_cancel, null)
+                .create());
     }
 
     // ---- Last orders ----

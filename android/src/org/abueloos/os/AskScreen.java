@@ -283,7 +283,7 @@ final class AskScreen {
     /** Tap on the card: the page on screen again. A direct answer to her tap: plain speak. */
     private void repeatPage() {
         stopReading();
-        VoiceSpeaker.speak(a, pageText(pager.index()));
+        VoiceSpeaker.speakAlways(a, pageText(pager.index()));
     }
 
     /** Sun, cloud, rain… from the forecast's own words (AskForecast.sky). */

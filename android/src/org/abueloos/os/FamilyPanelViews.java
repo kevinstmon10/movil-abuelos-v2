@@ -36,6 +36,45 @@ final class FamilyPanelViews {
         return b;
     }
 
+    /**
+     * An on/off key: the label on the left, a switch on the right, the whole key one tap target.
+     * TalkBack reads it as a switch («activado» / «desactivado»). The label is child 0.
+     */
+    static LinearLayout toggle(Activity a, CharSequence label, boolean on, Runnable action) {
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int pad = Ui.dp(a, PAD_DP);
+        row.setPadding(pad, Ui.dp(a, 8), pad, Ui.dp(a, 8) + Ui.dp(a, Ui.LIP_DP));
+        row.setMinimumHeight(Ui.dp(a, Ui.MIN_TOUCH_DP));
+        TextView text = Ui.text(a, label, Ui.Type.CAPTION, R.color.ink);
+        row.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        android.widget.Switch sw = new android.widget.Switch(a);
+        sw.setChecked(on);
+        sw.setClickable(false); // the whole key flips it
+        sw.setFocusable(false);
+        sw.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        sw.setScaleX(1.3f);
+        sw.setScaleY(1.3f);
+        LinearLayout.LayoutParams swp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        swp.setMarginStart(Ui.dp(a, 12));
+        swp.setMarginEnd(Ui.dp(a, 8)); // room for the 1.3x scale, which draws past the switch's own bounds
+        row.setClipChildren(false);
+        row.addView(sw, swp);
+        bindKey(row, action);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(on);
+                info.setText(text.getText());
+            }
+        });
+        return row;
+    }
+
     static void bindKey(View v, Runnable action) {
         Context c = v.getContext();
         int face = c.getColor(R.color.surface);
@@ -56,6 +95,31 @@ final class FamilyPanelViews {
         TextView t = Ui.text(c, text, Ui.Type.CAPTION, R.color.ink_soft);
         t.setTypeface(Ui.font(c, Ui.WEIGHT_MEDIUM));
         return t;
+    }
+
+    /**
+     * A card that groups related keys under a title and a one-line hint; add the keys to the card.
+     * danger: a red card, for the key that undoes the kiosk.
+     */
+    static LinearLayout group(Context c, CharSequence title, CharSequence hint, boolean danger) {
+        LinearLayout g = new LinearLayout(c);
+        g.setOrientation(LinearLayout.VERTICAL);
+        int pad = Ui.dp(c, PAD_DP);
+        g.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(c.getColor(danger ? R.color.danger_soft_bg : R.color.surface));
+        bg.setCornerRadius(Ui.dp(c, (int) RADIUS_DP));
+        bg.setStroke(Ui.dp(c, 1), c.getColor(danger ? R.color.danger_soft_ink : R.color.disabled_edge));
+        g.setBackground(bg);
+        TextView t = Ui.text(c, title, Ui.Type.BODY, danger ? R.color.danger_soft_ink : R.color.ink);
+        t.setTypeface(Ui.font(c, Ui.WEIGHT_HEAVY));
+        t.setAccessibilityHeading(true);
+        g.addView(t);
+        TextView h = paragraph(c, hint);
+        if (danger) h.setTextColor(c.getColor(R.color.danger_soft_ink));
+        h.setPadding(0, Ui.dp(c, 4), 0, 0);
+        g.addView(h);
+        return g;
     }
 
     /** A coloured information card (state, warnings). */

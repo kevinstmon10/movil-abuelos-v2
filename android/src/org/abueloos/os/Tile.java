@@ -146,7 +146,9 @@ final class Tile {
             list.add(new Tile("whatsapp", R.string.tile_whatsapp, 0, null, WHATSAPP));
         }
         list.add(new Tile("photos", R.string.tile_photos, R.drawable.nb_tile_photos, PhotosActivity.class));
-        list.add(new Tile("ask", R.string.tile_ask, R.drawable.nb_tile_ask, AskActivity.class));
+        if (AbueloStore.isTileEnabled(c, "ask", true)) {
+            list.add(new Tile("ask", R.string.tile_ask, R.drawable.nb_tile_ask, AskActivity.class));
+        }
         if (AbueloStore.isTileEnabled(c, "radio", true)) {
             list.add(new Tile("radio", R.string.tile_radio, R.drawable.nb_tile_radio, RadioActivity.class));
         }

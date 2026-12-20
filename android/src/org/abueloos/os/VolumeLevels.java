@@ -17,6 +17,8 @@ final class VolumeLevels {
     static final int MEDIA_FLOOR_PCT = 10;
     /** Never set by the family (or after a reinstall): every group at the top. */
     static final VolumeLevels DEFAULTS = new VolumeLevels(MAX_PCT, MAX_PCT, MAX_PCT);
+    /** The floor while the family lets her side keys turn the sound down: still audible. */
+    static final VolumeLevels LOWEST = new VolumeLevels(RING_FLOOR_PCT, CALL_FLOOR_PCT, MEDIA_FLOOR_PCT);
 
     static final String INVALID_PREFIX = "Volumen no válido: ";
     static final String SAVED_WHILE_QUIET =

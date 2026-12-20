@@ -18,6 +18,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.Editable;
@@ -53,6 +54,7 @@ public class FamilyActivity extends Activity {
     private static final String STATE_UNLOCKED = "family_unlocked";
     private static final int DIALER_ROLE_REQUEST = 101;
     private static final int BROWSER_ROLE_REQUEST = 102;
+    private static final int PICK_CONTACT_REQUEST = 103;
 
     private static final float DIGIT_SP_REGULAR = 40f;
     private static final float DIGIT_SP_COMPACT = 36f;
@@ -76,6 +78,8 @@ public class FamilyActivity extends Activity {
     private static final long IN_APP_TRIP_MAX_MS = 2 * 60_000L;
 
     private static final int PANEL_GAP_DP = FamilyPanelViews.GAP_DP;
+    private ScrollView panelScroll;
+    private static final String PLAY_STORE = "com.android.vending";
     private static final int APP_ICON_DP = 40;
 
     private static final String DEMO_MISSED_CALL_NUMBER = "600000001";
@@ -299,11 +303,45 @@ public class FamilyActivity extends Activity {
         expectingReturn = false;
         // The dialer-role dialog may only pause the panel (no onRestart): check the trip here too.
         relockAfterTrip();
+        if (requestCode == PICK_CONTACT_REQUEST) {
+            // The picker is the only trip out: put the kiosk back now, not after 15 minutes.
+            openedExternal = false;
+            AbueloDeviceAdminReceiver.setFamilyMaintenanceMode(this, false);
+        }
         if (!unlocked) {
             render();
         } else if (requestCode == DIALER_ROLE_REQUEST || requestCode == BROWSER_ROLE_REQUEST) {
             renderPanel();
+        } else if (requestCode == PICK_CONTACT_REQUEST) {
+            renderPanel();
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) importPicked(data.getData());
         }
+    }
+
+    /** Opens the phone's own contact picker (one number, no permission to read the whole book). */
+    void pickPhoneContact() {
+        if (!panelOpen()) return;
+        open(new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), PICK_CONTACT_REQUEST);
+    }
+
+    /** Reads the picked name and number (the picker's one-time grant) and opens them for review. */
+    private void importPicked(android.net.Uri uri) {
+        String name = null;
+        String phone = null;
+        String[] cols = {ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER};
+        try (android.database.Cursor cur = getContentResolver().query(uri, cols, null, null, null)) {
+            if (cur != null && cur.moveToFirst()) {
+                name = cur.getString(0);
+                phone = cur.getString(1);
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "picked contact unreadable", e);
+        }
+        if (phone == null) {
+            toast(getString(R.string.family_contact_pick_failed));
+            return;
+        }
+        LocalContactsPanel.edit(this, null, name == null ? "" : name, phone, this::renderPanel);
     }
 
     private void relock() {
@@ -567,6 +605,9 @@ public class FamilyActivity extends Activity {
     // =============================================================================================
 
     private void renderPanel() {
+        // A switch or an edit redraws the whole panel: keep her place instead of jumping to the top.
+        // The PIN screen detaches the old scroll, so opening the panel again still starts at the top.
+        int keepY = panelScroll != null && panelScroll.isAttachedToWindow() ? panelScroll.getScrollY() : 0;
         instruction = null;
         dots = null;
         pinKeys.clear();
@@ -575,6 +616,7 @@ public class FamilyActivity extends Activity {
         LinearLayout content = Ui.screen(this, getString(R.string.family_screen_title), false);
 
         ScrollView scroll = new ScrollView(this);
+        panelScroll = scroll;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(col, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT,
@@ -585,6 +627,8 @@ public class FamilyActivity extends Activity {
         addSecretNumber(col);
         if(AbueloDeviceAdminReceiver.isDeviceOwner(this))addWakeOption(col);
         addProfiles(col);
+        LocalContactsPanel.add(this, col, this::renderPanel);
+        LocalMedicinesPanel.add(this, col, this::renderPanel);
         addFunctions(col);
         RemoteFamilyPanel.add(this, col, this::renderPanel);
         col.addView(FamilyPanelViews.sectionHeader(this, getString(R.string.family_all_apps)));
@@ -595,6 +639,7 @@ public class FamilyActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         hlp.topMargin = Ui.gapPx(this);
         content.addView(Ui.buildHomeButton(this), hlp);
+        if (keepY > 0) scroll.post(() -> scroll.scrollTo(0, keepY));
     }
 
     private void addStatus(LinearLayout col) {
@@ -733,18 +778,16 @@ public class FamilyActivity extends Activity {
 
     // ---- Functions and tests ----
 
-    private void addFunctions(LinearLayout col) {
-        col.addView(FamilyPanelViews.sectionHeader(this, getString(R.string.family_section_functions)));
-        addButton(col, getString(R.string.family_default_dialer), () -> {
-            Intent req = TelecomHelper.buildDefaultDialerRequestIntent(this);
-            if (req == null) {
-                toast(getString(R.string.family_default_dialer_done));
-                return;
-            }
-            beginInAppTrip();
-            startActivityForResult(req, DIALER_ROLE_REQUEST);
-        });
+    /**
+     * «Funciones», grouped by what the family wants to change: what she sees, how the phone talks and
+     * sounds, which apps call and open links, a folded group of tests, Android's settings, and the
+     * release key apart in red (it undoes the whole kiosk).
+     */
+    private void addFunctions(LinearLayout parent) {
+        parent.addView(FamilyPanelViews.sectionHeader(this, getString(R.string.family_section_functions)));
 
+        LinearLayout col = addGroup(parent, R.string.family_group_home, R.string.family_group_home_hint);
+        addButton(col, getString(R.string.family_order_open), () -> HomeOrderPanel.show(this));
         boolean simple = AbueloStore.isTileEnabled(this, "plain_labels", false);
         addToggle(col, R.string.family_plain_labels, simple,
                 () -> AbueloStore.setTileEnabled(this, "plain_labels", !simple));
@@ -752,6 +795,8 @@ public class FamilyActivity extends Activity {
         addToggle(col, R.string.family_toggle_bank, bankOn, () -> AbueloStore.setTileEnabled(this, "bank", !bankOn));
         boolean radioOn = AbueloStore.isTileEnabled(this, "radio", true);
         addToggle(col, R.string.family_toggle_radio, radioOn, () -> AbueloStore.setTileEnabled(this, "radio", !radioOn));
+        boolean askOn = AbueloStore.isTileEnabled(this, "ask", true);
+        addToggle(col, R.string.family_toggle_ask, askOn, () -> AbueloStore.setTileEnabled(this, "ask", !askOn));
         boolean internetOn = Tile.internetTileOn(this);
         TextView internet = addToggle(col, R.string.family_toggle_internet, internetOn,
                 () -> AbueloStore.setTileEnabled(this, Tile.KEY_INTERNET, !internetOn));
@@ -760,8 +805,6 @@ public class FamilyActivity extends Activity {
             internet.setText(getString(R.string.family_toggle_state, getString(R.string.family_toggle_internet),
                     getString(R.string.family_internet_no_room)));
         }
-        addBrowserRole(col);
-        addButton(col, AppText.get(R.string.check_voice), () -> VoiceCheck.show(this));
         java.util.List<Tile> visible = Tile.homeTiles(this);
         for (Tile app : Tile.OPTIONAL_APPS) {
             if ((app.launchIntent(this) == null && !"youtube".equals(app.key))
@@ -776,19 +819,55 @@ public class FamilyActivity extends Activity {
                         getString(R.string.family_internet_no_room)));
             }
         }
+
+        col = addGroup(parent, R.string.family_group_sound, R.string.family_group_sound_hint);
+        boolean tapVoice = AbueloStore.tapVoiceOn(this);
+        addToggle(col, R.string.family_toggle_tap_voice, tapVoice, () -> {
+            AbueloStore.setTapVoiceOn(this, !tapVoice);
+            if (tapVoice) VoiceSpeaker.stop();
+        });
+        boolean keysFree = AbueloStore.volumeKeysFree(this);
+        addToggle(col, R.string.family_toggle_volume_keys, keysFree, () -> {
+            AbueloStore.setVolumeKeysFree(this, !keysFree);
+            AbueloCoreService.enforceSafeState(this, "family_toggle");
+        });
         boolean quietOn = AbueloStore.isTemporaryQuietActive(this);
         addToggle(col, R.string.family_toggle_quiet, quietOn, () -> {
             AbueloStore.setTemporaryQuietMinutes(this, quietOn ? 0 : 60);
             AbueloCoreService.enforceSafeState(this, "family_toggle");
         });
+        addButton(col, AppText.get(R.string.check_voice), () -> VoiceCheck.show(this));
 
-        addButton(col, getString(R.string.family_test_reminder), () -> {
+        col = addGroup(parent, R.string.family_group_apps, R.string.family_group_apps_hint);
+        addButton(col, getString(R.string.family_default_dialer), () -> {
+            Intent req = TelecomHelper.buildDefaultDialerRequestIntent(this);
+            if (req == null) {
+                toast(getString(R.string.family_default_dialer_done));
+                return;
+            }
+            beginInAppTrip();
+            startActivityForResult(req, DIALER_ROLE_REQUEST);
+        });
+        addBrowserRole(col);
+
+        col = addGroup(parent, R.string.family_group_tests, R.string.family_group_tests_hint);
+        LinearLayout tests = new LinearLayout(this);
+        tests.setOrientation(LinearLayout.VERTICAL);
+        tests.setVisibility(View.GONE);
+        TextView show = addButton(col, getString(R.string.family_tests_show), null);
+        FamilyPanelViews.bindKey(show, () -> {
+            boolean open = tests.getVisibility() != View.VISIBLE;
+            tests.setVisibility(open ? View.VISIBLE : View.GONE);
+            show.setText(open ? R.string.family_tests_hide : R.string.family_tests_show);
+        });
+        col.addView(tests);
+        addButton(tests, getString(R.string.family_test_reminder), () -> {
             // Shows the screen with a sample medicine; it is not saved, armed or sent to the family.
             beginInAppTrip();
             startActivity(new Intent(this, ReminderActivity.class)
                     .putExtra(SystemEventReceiver.EXTRA_REMINDER_ID, "demo"));
         });
-        addButton(col, getString(R.string.family_test_missed_call), () -> {
+        addButton(tests, getString(R.string.family_test_missed_call), () -> {
             List<AbueloStore.ContactItem> faces = AbueloStore.faceContacts(this);
             String phone = faces.isEmpty() ? DEMO_MISSED_CALL_NUMBER : faces.get(0).phone;
             long now = System.currentTimeMillis();
@@ -796,7 +875,7 @@ public class FamilyActivity extends Activity {
             NoticeCenter.recordMissedCall(this, phone, now);
             lockAndExitForElder();
         });
-        addButton(col, getString(R.string.family_test_sms), () -> {
+        addButton(tests, getString(R.string.family_test_sms), () -> {
             long now = System.currentTimeMillis();
             AbueloStore.addFamilyTestNoticeTime(this, now);
             NoticeCenter.onIncomingSms(this, getString(R.string.family_test_sms_sender),
@@ -804,11 +883,36 @@ public class FamilyActivity extends Activity {
             lockAndExitForElder();
         });
 
+        col = addGroup(parent, R.string.family_group_android, R.string.family_group_android_hint);
         addButton(col, getString(R.string.family_open_settings), () -> open(new Intent(Settings.ACTION_SETTINGS)));
+        addButton(col, getString(R.string.family_open_play_store), () -> openPlayStore(false));
+        addButton(col, getString(R.string.family_update_apps), () -> openPlayStore(true));
         addButton(col, getString(R.string.family_change_launcher), () -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));
+
         if (AbueloDeviceAdminReceiver.isDeviceOwner(this)) {
+            col = FamilyPanelViews.group(this, getString(R.string.family_group_danger),
+                    getString(R.string.family_group_danger_hint), true);
+            parent.addView(col, panelParams(24));
             addButton(col, getString(R.string.family_release), this::confirmRelease);
         }
+    }
+
+    /** Play Store in the maintenance window; updates: its «Gestionar apps» list, else its front page. */
+    private void openPlayStore(boolean updates) {
+        Intent store = getPackageManager().getLaunchIntentForPackage(PLAY_STORE);
+        Intent mine = new Intent("com.google.android.finsky.VIEW_MY_DOWNLOADS").setPackage(PLAY_STORE);
+        Intent target = updates && mine.resolveActivity(getPackageManager()) != null ? mine : store;
+        if (target == null) {
+            toast(getString(R.string.family_play_store_missing));
+            return;
+        }
+        open(target);
+    }
+
+    private LinearLayout addGroup(LinearLayout parent, int titleRes, int hintRes) {
+        LinearLayout g = FamilyPanelViews.group(this, getString(titleRes), getString(hintRes), false);
+        parent.addView(g, panelParams(PANEL_GAP_DP + 6));
+        return g;
     }
 
     /**
@@ -825,8 +929,7 @@ public class FamilyActivity extends Activity {
         final android.app.role.RoleManager roles = rm;
         final boolean isHeld = held;
         String label = getString(R.string.family_browser_role);
-        TextView b = addButton(col, getString(R.string.family_toggle_state, label,
-                getString(held ? R.string.family_yes : R.string.family_no)), () -> {
+        LinearLayout b = FamilyPanelViews.toggle(this, label, held, () -> {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || roles == null
                     || !roles.isRoleAvailable(android.app.role.RoleManager.ROLE_BROWSER)) {
                 toast(getString(R.string.family_browser_role_old));
@@ -845,20 +948,17 @@ public class FamilyActivity extends Activity {
                 toast(getString(R.string.family_browser_role_old));
             }
         });
-        Ui.setDescription(b, label);
-        Ui.setState(b, getString(held ? R.string.kit_state_on : R.string.kit_state_off));
+        col.addView(b, panelParams(PANEL_GAP_DP));
     }
 
+    /** An on/off switch key; returns its label, so a caller can add a note («sin espacio»). */
     private TextView addToggle(LinearLayout col, int labelRes, boolean on, Runnable flip) {
-        String label = getString(labelRes);
-        TextView b = addButton(col, getString(R.string.family_toggle_state, label,
-                getString(on ? R.string.family_yes : R.string.family_no)), () -> {
+        LinearLayout row = FamilyPanelViews.toggle(this, getString(labelRes), on, () -> {
             flip.run();
             renderPanel();
         });
-        Ui.setDescription(b, label);
-        Ui.setState(b, getString(on ? R.string.kit_state_on : R.string.kit_state_off));
-        return b;
+        col.addView(row, panelParams(PANEL_GAP_DP));
+        return (TextView) row.getChildAt(0);
     }
 
     /** «Liberar Device Owner» only after the family types LIBERAR. */
@@ -955,6 +1055,11 @@ public class FamilyActivity extends Activity {
     }
 
     private void open(Intent i) {
+        open(i, -1);
+    }
+
+    /** requestCode -1: a screen of its own (new task); otherwise its answer comes to onActivityResult. */
+    private void open(Intent i, int requestCode) {
         // Never leave the kiosk during a call (bank apps, Settings): a caller may be guiding her.
         if (refuseInCall()) return;
         AbueloDeviceAdminReceiver.setFamilyMaintenanceMode(this, true);
@@ -975,7 +1080,7 @@ public class FamilyActivity extends Activity {
             km.requestDismissKeyguard(this, new KeyguardManager.KeyguardDismissCallback() {
                 @Override
                 public void onDismissSucceeded() {
-                    launchExternalNow(i);
+                    launchExternalNow(i, requestCode);
                 }
 
                 @Override
@@ -990,7 +1095,7 @@ public class FamilyActivity extends Activity {
             });
             return;
         }
-        launchExternalNow(i);
+        launchExternalNow(i, requestCode);
     }
 
     private void cancelExternal() {
@@ -1000,9 +1105,11 @@ public class FamilyActivity extends Activity {
         renderPanel();
     }
 
-    private void launchExternalNow(Intent i) {
+    private void launchExternalNow(Intent i, int requestCode) {
         try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            // A new task would answer RESULT_CANCELED at once: a picker stays in this task.
+            if (requestCode >= 0) startActivityForResult(i, requestCode);
+            else startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.w(TAG, "cannot open " + i, e);
             cancelExternal();

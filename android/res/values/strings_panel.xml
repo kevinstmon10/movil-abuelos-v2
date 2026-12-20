@@ -100,7 +100,7 @@
     <string name="no_contacts">Todavía no tengo números de tu familia. Pídeselo a ellos.</string>
     <string name="no_orders">Todavía ninguna.</string>
     <string name="no_street">Ahora no sé decirte la calle, pero tu familia puede ver en su mapa dónde estás.</string>
-    <string name="none_buttons">Ninguno. La familia los pone desde su app.</string>
+    <string name="none_buttons">Ninguno todavía. Ponlos aquí o desde la app de la familia.</string>
     <string name="note_key">Anota esta clave ahora</string>
     <string name="of_count">" de "</string>
     <string name="offer_call">" Si quieres, toca el botón y llamo a "</string>
@@ -218,4 +218,7 @@
     <string name="reminder_done_short">¡MUY BIEN!</string>
     <string name="reminder_fasting_short">Hoy tienes análisis en ayunas. Agua sí. Comida no.</string>
     <string name="reminder_dose_short">%1$s Es la hora de %2$s.</string>
+    <string name="add_app_button">Poner una app en el inicio</string>
+    <string name="no_apps_for_home">No hay más apps que se puedan poner en el inicio.</string>
+    <string name="app_button_added">"Puesto en el inicio: "</string>
 </resources>

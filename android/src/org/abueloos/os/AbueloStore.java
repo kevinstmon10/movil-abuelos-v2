@@ -212,6 +212,24 @@ public final class AbueloStore {
         prefs(c).edit().putBoolean("tile_" + key, enabled).apply();
     }
 
+    /** «Voz al tocar»: off silences the spoken feedback of her taps (VoiceSpeaker.speak), never calls or medicines. */
+    public static boolean tapVoiceOn(Context c) {
+        return prefs(c).getBoolean("tap_voice", true);
+    }
+
+    public static void setTapVoiceOn(Context c, boolean on) {
+        prefs(c).edit().putBoolean("tap_voice", on).apply();
+    }
+
+    /** «Botones de volumen»: on lets her turn the sound down too, never below VolumeLevels.LOWEST. */
+    public static boolean volumeKeysFree(Context c) {
+        return prefs(c).getBoolean("volume_keys_free", false);
+    }
+
+    public static void setVolumeKeysFree(Context c, boolean on) {
+        prefs(c).edit().putBoolean("volume_keys_free", on).commit();
+    }
+
     public static String supabaseUrl(Context c) {
         return prefs(c).getString("supabase_url", "");
     }
@@ -353,15 +371,50 @@ public final class AbueloStore {
      * row can be upserted to elder_contacts; it stays marked as pending until the upload succeeds.
      */
     public static ContactItem addOrUpdateContact(Context c, String name, String phone, String relation) {
-        List<ContactItem> cur = new ArrayList<>(contacts(c));
-        // Remove empty placeholder slots if real contacts are added
-        cur.removeIf(item -> item.phone.isEmpty() && item.name.startsWith("Familia "));
+        // The placeholder faces (Hijos, Nietos, Casa) are never stored: the first real contact replaces them.
+        List<ContactItem> cur = storedContacts(c);
         ContactItem item = new ContactItem(c, java.util.UUID.randomUUID().toString(),
                 name, relation, phone, "", FamilyRules.avatarIndex(null, cur.size()), cur.size() < 3, false);
         cur.add(item);
         saveContacts(c, cur);
         setPendingUpload(c, "elder_contacts", item.id, true);
         return item;
+    }
+
+    /** The contacts actually saved on the phone: empty when Home shows only the placeholder faces. */
+    public static List<ContactItem> storedContacts(Context c) {
+        // "[]" after the last one is deleted: contacts() would hand back the placeholders.
+        String raw = prefs(c).getString("contacts_json", "");
+        return raw.isEmpty() || raw.equals("[]") ? new ArrayList<>() : new ArrayList<>(contacts(c));
+    }
+
+    /** New name and number for one contact; its id, photo, colour and the rest stay. */
+    public static void updateContact(Context c, String id, String name, String phone) {
+        List<ContactItem> cur = storedContacts(c);
+        for (int i = 0; i < cur.size(); i++) {
+            ContactItem it = cur.get(i);
+            if (!it.id.equals(id)) continue;
+            cur.set(i, new ContactItem(c, it.id, name, it.relation, phone, it.photoPath, it.avatarIndex,
+                    it.speedDial, it.autoAnswer));
+            saveContacts(c, cur);
+            return;
+        }
+    }
+
+    public static void deleteContact(Context c, String id) {
+        List<ContactItem> cur = storedContacts(c);
+        if (cur.removeIf(it -> it.id.equals(id))) saveContacts(c, cur);
+    }
+
+    /** One step up (-1) or down (+1); the first three are the faces on Home. */
+    public static void moveContact(Context c, String id, int delta) {
+        List<ContactItem> cur = storedContacts(c);
+        for (int i = 0; i < cur.size(); i++) {
+            if (cur.get(i).id.equals(id)) {
+                saveContacts(c, FamilyRules.movedOneStep(cur, i, delta));
+                return;
+            }
+        }
     }
 
     public static ContactItem findContactByNumber(Context c, String number) {
@@ -445,6 +498,26 @@ public final class AbueloStore {
         saveReminders(c, list);
         setPendingUpload(c, "elder_reminders", item.id, true);
         return item;
+    }
+
+    /** New name and time for one reminder; a snooze armed for the old time is dropped. Re-arm afterwards. */
+    public static void updateReminder(Context c, String id, String title, String timeHm) {
+        List<ReminderItem> list = new ArrayList<>(reminders(c));
+        for (int i = 0; i < list.size(); i++) {
+            ReminderItem r = list.get(i);
+            if (!r.id.equals(id)) continue;
+            list.set(i, new ReminderItem(r.id, timeHm, title, r.boxPhotoPath, r.voicePath, r.fastingAlert,
+                    r.confirmedDate, r.dateIso));
+            saveReminders(c, list);
+            setSnoozedUntil(c, id, 0L);
+            return;
+        }
+    }
+
+    /** Removes one reminder. Re-arm afterwards (ReminderScheduler.rescheduleAll cancels its alarm). */
+    public static void deleteReminder(Context c, String id) {
+        List<ReminderItem> list = new ArrayList<>(reminders(c));
+        if (list.removeIf(r -> r.id.equals(id))) saveReminders(c, list);
     }
 
     public static void markReminderConfirmed(Context c, String reminderId, String todayIso) {

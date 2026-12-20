@@ -873,7 +873,7 @@ public class HomeActivity extends Activity {
         long last = p.getLong("radio_hint_at", 0L);
         if (now - last >= 0 && now - last < RADIO_HINT_EVERY_MS) return;
         p.edit().putLong("radio_hint_at", now).apply();
-        VoiceSpeaker.speakAmbient(this, getString(R.string.home_radio_on));
+        if (AbueloStore.tapVoiceOn(this)) VoiceSpeaker.speakAmbient(this, getString(R.string.home_radio_on));
     }
 
     // =============================================================================================
@@ -889,10 +889,10 @@ public class HomeActivity extends Activity {
         if (StatusCenter.isInCall(this)) {
             if (callIsInOtherApp()) {
                 // A call in another app: no COLGAR of ours to bring back.
-                VoiceSpeaker.speak(this, getString(R.string.home_urgent_in_other_call));
+                VoiceSpeaker.speakAlways(this, getString(R.string.home_urgent_in_other_call));
                 return;
             }
-            VoiceSpeaker.speak(this, getString(R.string.home_urgent_in_call));
+            VoiceSpeaker.speakAlways(this, getString(R.string.home_urgent_in_call));
             openCall();
             return;
         }

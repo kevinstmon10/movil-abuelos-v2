@@ -189,14 +189,26 @@ final class RemoteApps {
         } else if (target.contains("://")) {
             return RemoteOrder.Outcome.rejected("Los enlaces tienen que empezar por https://");
         } else {
-            if (!isValidPackage(target)) return invalidPackage();
-            if (neverInKiosk(c, target)) return kioskEscape();
-            if (PackageOps.launchIntent(c, target) == null) {
-                return RemoteOrder.Outcome.failed("No está instalada en su móvil (o no se puede abrir).");
-            }
-            String label = cmd.label.trim().isEmpty() ? PackageOps.appLabel(c, target) : cmd.label;
-            button = new RemoteStore.CustomButton(target, "app", trimLabel(label), emoji, target, "");
+            return addAppButton(c, target, cmd.label, emoji);
         }
+        return placeButton(c, button);
+    }
+
+    /**
+     * An app's button on her home screen, from a remote order or from the family panel on the phone:
+     * the same checks either way (a real launchable app, never a way out of the kiosk).
+     */
+    static RemoteOrder.Outcome addAppButton(Context c, String pkg, String label, String emoji) {
+        if (!isValidPackage(pkg)) return invalidPackage();
+        if (neverInKiosk(c, pkg)) return kioskEscape();
+        if (PackageOps.launchIntent(c, pkg) == null) {
+            return RemoteOrder.Outcome.failed("No está instalada en su móvil (o no se puede abrir).");
+        }
+        String name = label == null || label.trim().isEmpty() ? PackageOps.appLabel(c, pkg) : label;
+        return placeButton(c, new RemoteStore.CustomButton(pkg, "app", trimLabel(name), emoji, pkg, ""));
+    }
+
+    private static RemoteOrder.Outcome placeButton(Context c, RemoteStore.CustomButton button) {
         RemoteStore.CustomButton previous = RemoteStore.findButton(c, button.itemId);
         if (!RemoteStore.putButton(c, button)) {
             return RemoteOrder.Outcome.rejected("Ya tiene " + RemoteStore.MAX_BUTTONS
