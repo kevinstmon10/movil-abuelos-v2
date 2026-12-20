@@ -132,6 +132,7 @@
     <string name="rejected_action">Rifiutato</string>
     <string name="reminder_unlock">Hai un avviso. Sblocca il telefono per leggerlo.</string>
     <string name="remote_code">Nell’app Familia tocca «Vincular con su móvil» per collegare il telefono e inserisci questo codice:</string>
+    <string name="home_apps_local">App nella schermata iniziale</string>
     <string name="remote_family">App della famiglia a distanza</string>
     <string name="remote_family_only">Condividilo solo con la tua famiglia.</string>
     <string name="remote_risk">"Chi ha questo codice può inviare comandi a questo telefono. "</string>

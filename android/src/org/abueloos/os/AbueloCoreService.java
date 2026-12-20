@@ -124,9 +124,33 @@ public final class AbueloCoreService extends Service {
             // Keeps the family gate's lock current while nobody looks at the gate: an expired
             // lock is cleared, so a reboot days later cannot bring it back (FamilyRules.currentLock).
             AbueloStore.familyPinLock(AbueloCoreService.this);
+            maybeWeeklyRestart();
             handler.postDelayed(this, TICK_MS);
         }
     };
+
+    /** Frees memory on a small phone: restarts once a week at night, only when nobody uses it. */
+    private void maybeWeeklyRestart() {
+        Context c = AbueloCoreService.this;
+        if (!AbueloStore.weeklyRestartOn(c) || !AbueloDeviceAdminReceiver.isDeviceOwner(c)) return;
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        if (!FamilyRules.weeklyRestartDue(SystemClock.elapsedRealtime(),
+                now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE))) return;
+        android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
+        if (pm != null && pm.isInteractive()) return; // screen on: she (or the family) is using it
+        if (StatusCenter.isInCall(c) || AbueloStore.isMaintenanceModeActive(c)) return;
+        for (AbueloStore.ReminderItem r : AbueloStore.reminders(c)) {
+            if (FamilyRules.medicineNearRestart(r.timeHm)) return;
+        }
+        try {
+            android.app.admin.DevicePolicyManager dpm =
+                    getSystemService(android.app.admin.DevicePolicyManager.class);
+            Log.i(TAG, "weekly restart");
+            dpm.reboot(AbueloDeviceAdminReceiver.component(c));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "weekly restart refused", e);
+        }
+    }
 
     private final android.database.ContentObserver settingsVolumeGuard =
             new android.database.ContentObserver(new Handler(Looper.getMainLooper())) {

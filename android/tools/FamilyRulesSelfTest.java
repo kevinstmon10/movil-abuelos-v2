@@ -14,6 +14,8 @@ public final class FamilyRulesSelfTest {
         contactPhones();
         contactOrder();
         medicines();
+        weeklyRestart();
+        storage();
         if (failures > 0) {
             System.out.println("FAMILY RULES SELFTEST FAILED: " + failures);
             System.exit(1);
@@ -73,6 +75,29 @@ public final class FamilyRulesSelfTest {
         check("time hour 24", FamilyRules.timeHm(24, 0) == null);
         check("time minute 60", FamilyRules.timeHm(10, 60) == null);
         check("time negative", FamilyRules.timeHm(-1, 0) == null);
+    }
+
+    private static void storage() {
+        long gb = 1024L * 1024 * 1024;
+        check("1 GB of 64 is low", FamilyRules.lowStorage(gb, 64 * gb));
+        check("5 GB of 119 is low", FamilyRules.lowStorage(5 * gb, 119 * gb));
+        check("100 GB of 119 is fine", !FamilyRules.lowStorage(100 * gb, 119 * gb));
+        check("3 GB of 16 is fine", !FamilyRules.lowStorage(3 * gb, 16 * gb));
+    }
+
+    private static void weeklyRestart() {
+        long day = 24L * 60 * 60_000L;
+        check("restart after 6 days at 03:30", FamilyRules.weeklyRestartDue(6 * day, 3, 30));
+        check("restart at 03:59", FamilyRules.weeklyRestartDue(9 * day, 3, 59));
+        check("no restart at 03:29", !FamilyRules.weeklyRestartDue(9 * day, 3, 29));
+        check("no restart at 04:00", !FamilyRules.weeklyRestartDue(9 * day, 4, 0));
+        check("no restart in the day", !FamilyRules.weeklyRestartDue(9 * day, 15, 40));
+        check("no restart after 5 days", !FamilyRules.weeklyRestartDue(6 * day - 1, 3, 40));
+        check("medicine 03:15 blocks", FamilyRules.medicineNearRestart("03:15"));
+        check("medicine 04:50 blocks", FamilyRules.medicineNearRestart("04:50"));
+        check("medicine 08:00 fine", !FamilyRules.medicineNearRestart("08:00"));
+        check("medicine 13:00 fine", !FamilyRules.medicineNearRestart("13:00"));
+        check("no time fine", !FamilyRules.medicineNearRestart(null));
     }
 
     private static void check(String name, boolean ok) {

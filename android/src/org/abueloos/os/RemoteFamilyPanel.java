@@ -26,10 +26,12 @@ final class RemoteFamilyPanel {
     private RemoteFamilyPanel() {}
 
     static void add(Activity a, LinearLayout col, Runnable rerender) {
-        col.addView(header(a, AppText.get(R.string.remote_family)));
-        addPairing(a, col);
+        // Local AbueloOS: pairing and remote orders only mean something with the family's cloud.
+        boolean cloud = CloudApi.isConfigured(a);
+        col.addView(header(a, AppText.get(cloud ? R.string.remote_family : R.string.home_apps_local)));
+        if (cloud) addPairing(a, col);
         addButtonsList(a, col, rerender);
-        addRecentOrders(a, col);
+        if (cloud) addRecentOrders(a, col);
         addCredits(a, col);
     }
 

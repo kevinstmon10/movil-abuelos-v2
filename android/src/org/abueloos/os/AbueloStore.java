@@ -230,6 +230,14 @@ public final class AbueloStore {
         prefs(c).edit().putBoolean("volume_keys_free", on).commit();
     }
 
+    public static boolean weeklyRestartOn(Context c) {
+        return prefs(c).getBoolean("weekly_restart", true);
+    }
+
+    public static void setWeeklyRestartOn(Context c, boolean on) {
+        prefs(c).edit().putBoolean("weekly_restart", on).commit();
+    }
+
     public static String supabaseUrl(Context c) {
         return prefs(c).getString("supabase_url", "");
     }

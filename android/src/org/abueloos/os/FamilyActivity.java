@@ -626,7 +626,8 @@ public class FamilyActivity extends Activity {
         addStatus(col);
         addSecretNumber(col);
         if(AbueloDeviceAdminReceiver.isDeviceOwner(this))addWakeOption(col);
-        addProfiles(col);
+        // Local AbueloOS: without the family's cloud, no cloud profile section at all.
+        if (!AbueloStore.supabaseUrl(this).isEmpty() && !AbueloStore.supabaseAnonKey(this).isEmpty()) addProfiles(col);
         LocalContactsPanel.add(this, col, this::renderPanel);
         LocalMedicinesPanel.add(this, col, this::renderPanel);
         addFunctions(col);
@@ -650,6 +651,14 @@ public class FamilyActivity extends Activity {
         s.append('\n').append(getString(R.string.family_status_profile, AbueloStore.elderName(this)));
         if (AbueloStore.isDemoProfile(this)) s.append('\n').append(getString(R.string.family_status_demo));
         col.addView(card(s, R.color.info_bg, R.color.info_ink), panelParams(0));
+        try {
+            android.os.StatFs fs = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+            if (FamilyRules.lowStorage(fs.getAvailableBytes(), fs.getTotalBytes())) {
+                String free = android.text.format.Formatter.formatShortFileSize(this, fs.getAvailableBytes());
+                col.addView(card(getString(R.string.family_low_storage, free), R.color.attention_bg,
+                        R.color.attention_ink), panelParams(PANEL_GAP_DP));
+            }
+        } catch (RuntimeException ignored) {}
         if (Ui.isTiny(this)) {
             col.addView(card(getString(R.string.family_tiny_warning), R.color.attention_bg, R.color.attention_ink),
                     panelParams(PANEL_GAP_DP));
@@ -884,6 +893,9 @@ public class FamilyActivity extends Activity {
         });
 
         col = addGroup(parent, R.string.family_group_android, R.string.family_group_android_hint);
+        boolean restartOn = AbueloStore.weeklyRestartOn(this);
+        addToggle(col, R.string.family_toggle_weekly_restart, restartOn,
+                () -> AbueloStore.setWeeklyRestartOn(this, !restartOn));
         addButton(col, getString(R.string.family_open_settings), () -> open(new Intent(Settings.ACTION_SETTINGS)));
         addButton(col, getString(R.string.family_open_play_store), () -> openPlayStore(false));
         addButton(col, getString(R.string.family_update_apps), () -> openPlayStore(true));

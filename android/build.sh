@@ -43,6 +43,7 @@ if [ -z "$ABUELOOS_KS_PASS" ]; then
     if [ -s "$ENV_FILE" ] && [ -n "$(tail -c 1 "$ENV_FILE")" ]; then echo >> "$ENV_FILE"; fi
     printf 'ABUELOOS_KS_PASS=%s\n' "$ABUELOOS_KS_PASS" >> "$ENV_FILE"
   fi
+  chmod 600 "$ENV_FILE" # the signing password: readable only by you
   echo "New signing password saved in .env (ABUELOOS_KS_PASS)."
 fi
 export ABUELOOS_KS_PASS

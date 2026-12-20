@@ -127,6 +127,8 @@
     <string name="family_group_sound">Sonido y voz</string>
     <string name="family_group_sound_hint">Cómo le habla y cómo suena el móvil. Las llamadas y las medicinas se oyen siempre.</string>
     <string name="family_toggle_tap_voice">Voz al tocar los botones</string>
+    <string name="family_low_storage">Queda poco espacio: %1$s libres. Borra vídeos de WhatsApp que ya no hagan falta, desde Ajustes de Android › Almacenamiento.</string>
+    <string name="family_toggle_weekly_restart">Reiniciar el móvil una vez a la semana (de madrugada)</string>
     <string name="family_toggle_volume_keys">Botones de volumen: subir y bajar</string>
     <string name="family_group_apps">Llamadas y enlaces</string>
     <string name="family_group_apps_hint">Qué app usa para llamar y para abrir los enlaces.</string>

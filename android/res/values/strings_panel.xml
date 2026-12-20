@@ -132,6 +132,7 @@
     <string name="rejected_action">Rechazado</string>
     <string name="reminder_unlock">Tienes un aviso. Desbloquea el teléfono para verlo.</string>
     <string name="remote_code">En la app de la familia, toca «Vincular con su móvil» y escribe este código:</string>
+    <string name="home_apps_local">Apps en el inicio</string>
     <string name="remote_family">App de la familia (a distancia)</string>
     <string name="remote_family_only">No lo compartas fuera de la familia.</string>
     <string name="remote_risk">"Quien tenga este código puede mandar órdenes a este móvil. "</string>

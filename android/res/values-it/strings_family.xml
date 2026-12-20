@@ -115,6 +115,8 @@
     <string name="family_group_sound">Suono e voce</string>
     <string name="family_group_sound_hint">Come gli parla e come suona il telefono. Le chiamate e le medicine si sentono sempre.</string>
     <string name="family_toggle_tap_voice">Voce quando tocca i pulsanti</string>
+    <string name="family_low_storage">Resta poco spazio: %1$s liberi. Cancella i video di WhatsApp che non servono più, da Impostazioni di Android › Memoria.</string>
+    <string name="family_toggle_weekly_restart">Riavviare il telefono una volta a settimana (di notte)</string>
     <string name="family_toggle_volume_keys">Tasti del volume: alzare e abbassare</string>
     <string name="family_group_apps">Chiamate e link</string>
     <string name="family_group_apps_hint">Quale app usa per chiamare e per aprire i link.</string>

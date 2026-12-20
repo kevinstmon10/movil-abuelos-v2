@@ -25,10 +25,9 @@ MODEL="$(adb shell getprop ro.product.model | tr -d '\r')"
 SDK_VER="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 echo "    Conectado: $MODEL (Android SDK $SDK_VER)"
 
-if [ ! -f "$APK" ]; then
-  echo "==> Compilando abueloos.apk..."
-  bash "$ROOT/android/build.sh"
-fi
+# Always rebuild: an abueloos.apk left from an older checkout would install old code.
+echo "==> Compilando abueloos.apk..."
+bash "$ROOT/android/build.sh"
 
 echo "==> 2. Instalando AbueloOS ($APK)..."
 adb install -r "$APK"

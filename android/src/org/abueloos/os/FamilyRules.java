@@ -433,6 +433,24 @@ final class FamilyRules {
         return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
     }
 
+    /** Low storage: under 2 GB or under 10 % free; WhatsApp videos then start failing to save. */
+    static boolean lowStorage(long freeBytes, long totalBytes) {
+        return freeBytes < 2L * 1024 * 1024 * 1024 || freeBytes * 10 < totalBytes;
+    }
+
+    static final long RESTART_MIN_UPTIME_MS = 6L * 24 * 60 * 60_000L;
+
+    /** Weekly restart: up 6+ days and 03:30-03:59, so about once a week in the dead of night.
+     *  The restart itself resets the uptime, so it never loops. */
+    static boolean weeklyRestartDue(long uptimeMs, int hour, int minute) {
+        return uptimeMs >= RESTART_MIN_UPTIME_MS && hour == 3 && minute >= 30;
+    }
+
+    /** No restart near a medicine: an alarm between 03:00 and 04:59 keeps the phone up that night. */
+    static boolean medicineNearRestart(String timeHm) {
+        return timeHm != null && (timeHm.startsWith("03:") || timeHm.startsWith("04:"));
+    }
+
     private static String cleanLabel(String raw, int max) {
         if (raw == null) return null;
         String s = raw.replaceAll("\\s+", " ");
