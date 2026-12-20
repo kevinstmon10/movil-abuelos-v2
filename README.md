@@ -64,6 +64,46 @@ son públicas: no pongas en ellas tu correo, tu teléfono ni datos de tu familia
 
 ![AbueloOS en Android y AbueloOS Familia en iPhone](docs/capturas.jpg)
 
+## Esta versión: AbueloOS local (v2)
+
+Esta copia parte de [AbueloOS](https://github.com/htsecurity/movil-abuelos) y lo hace **autónomo**: todo se
+configura en el propio móvil, desde la pantalla FAMILIA (mantén pulsada 4 segundos la parte derecha de la franja
+de la hora), **sin la app de la familia y sin nube**. Probado en un Samsung Galaxy A51 con Android 13.
+
+**Contactos y medicinas en el móvil**
+- Añadir, editar, ordenar y borrar contactos, o traerlos de la agenda del móvil. Los 3 primeros salen como caras en el inicio.
+- Añadir, editar y borrar medicinas con su hora; los avisos se reprograman solos.
+
+**Pantalla de inicio a tu gusto**
+- «Apps en el inicio»: pon cualquier app instalada (TikTok, Facebook, Instagram…) como botón grande, hasta 4.
+- «Cambiar el orden de los botones»: arrastra cada botón desde ≡ y suéltalo donde quieras.
+- Interruptores para MI BANCO, RADIO, PREGUNTAR, INTERNET y las demás funciones opcionales.
+
+**Funciones más claras**
+- Los ajustes van en tarjetas por tema (Inicio, Sonido y voz, Apps, Probar, Ajustes de Android, Quitar AbueloOS),
+  con interruptores en lugar de botones sí/no, y el panel no salta arriba al cambiar uno.
+- «Voz al tocar los botones»: se puede apagar. Las llamadas, las medicinas y la batería baja se oyen siempre.
+- «Botones de volumen: subir y bajar»: el abuelo puede cambiar el volumen, sin bajar de un mínimo seguro.
+
+**Mantenimiento sin ordenador**
+- «Abrir Play Store» y «Ver apps con actualizaciones», dentro de la ventana de mantenimiento de 15 minutos.
+- Reinicio automático una vez a la semana, de madrugada (03:30-04:00), solo con la pantalla apagada, sin llamada y sin
+  medicinas a esas horas. Se apaga en FAMILIA › Ajustes de Android. Si la SIM tiene PIN, quítalo: tras reiniciar no
+  entrarían llamadas hasta escribirlo.
+- Aviso en FAMILIA cuando quedan menos de 2 GB o menos del 10 % de espacio libre.
+
+**Menos apps de fábrica**
+- Oculta (no borra) las apps de Telcel/Claro (Telcel, Mi Telcel, Claro música, video, drive y juegos), extras de
+  Samsung (Bixby, Game Launcher, Consejos, Galaxy Store, Zona AR, el tiempo) y la app de Santander preinstalada.
+  Vuelven todas al quitar la protección.
+- Facebook e Instagram ya no se ocultan, para poder ponerlas en el inicio.
+
+**Sin nube**: sin la nube configurada, FAMILIA no enseña perfiles, vínculo ni órdenes a distancia. El código de la
+nube sigue ahí: si algún día la conectas ([Conectar la nube](#conectar-la-nube)), vuelve a aparecer.
+
+**Scripts**: `android/build.sh` deja `.env` legible solo por tu usuario y `scripts/provision_phone.sh` compila
+siempre antes de instalar. Pruebas nuevas: `bash android/tools/family_rules_selftest.sh`.
+
 ## Novedades de la 3.4
 
 - Inicio renovado con ilustraciones, más páginas para los accesos y un modo opcional con pictogramas y minúsculas. Mantén pulsada la fecha cuatro segundos y abre **Familia → Funciones**.
@@ -414,6 +454,8 @@ Si dejas el APK oficial de WhatsApp en `vendor/WhatsApp.apk`, también lo instal
 AbueloOS bloquea el reseteo desde Ajustes. Para quitarlo, ver [Cómo deshacerlo](#cómo-deshacerlo).
 
 ## Conectar la nube
+
+*Opcional: esta versión funciona sin nube.*
 
 1. Crea un proyecto en [Supabase](https://supabase.com). Elige una región de la Unión Europea (por ejemplo, Frankfurt).
    Después ejecuta las migraciones de `backend/supabase/migrations/` en orden.
