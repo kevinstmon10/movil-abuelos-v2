@@ -98,6 +98,14 @@ de la hora), **sin la app de la familia y sin nube**. Probado en un Samsung Gala
   Vuelven todas al quitar la protección.
 - Facebook e Instagram ya no se ocultan, para poder ponerlas en el inicio.
 
+**Modo niño** (FAMILIA › Funciones › «Para quién es»)
+- Quita MI BANCO, PREGUNTAR y RADIO (se pueden volver a encender) y llama «Recordatorios» a las medicinas: deberes, dientes, mochila…
+- Solo llama y recibe llamadas de sus contactos (y emergencias); sin teclado para marcar números.
+- Botón «LLAMAR A …» con el primer contacto guardado, en lugar del botón de urgencia.
+- Tiempo al día por app (15 min a 2 h): al acabarse, la app se pausa hasta mañana. Necesita el permiso de uso
+  (lo da `provision_phone.sh`, o FAMILIA › «Dar permiso para medir el tiempo»).
+- Horas sin apps: dormir (todos los días) y colegio (lunes a viernes). En ellas solo funcionan llamar y la cámara.
+
 **Sin nube**: sin la nube configurada, FAMILIA no enseña perfiles, vínculo ni órdenes a distancia. El código de la
 nube sigue ahí: si algún día la conectas ([Conectar la nube](#conectar-la-nube)), vuelve a aparecer.
 

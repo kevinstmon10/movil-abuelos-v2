@@ -438,6 +438,46 @@ final class FamilyRules {
         return freeBytes < 2L * 1024 * 1024 * 1024 || freeBytes * 10 < totalBytes;
     }
 
+    /** "21:30" -> 1290 minutes after midnight; -1 when it is not a valid time. */
+    static int minutesOfDay(String hm) {
+        if (hm == null || !hm.matches("\\d{2}:\\d{2}")) return -1;
+        int h = Integer.parseInt(hm.substring(0, 2)), m = Integer.parseInt(hm.substring(3));
+        return h < 24 && m < 60 ? h * 60 + m : -1;
+    }
+
+    /** Inside [from, to): a window like 21:00-07:00 crosses midnight. Equal ends: never. */
+    static boolean inWindow(int now, int from, int to) {
+        if (from < 0 || to < 0 || from == to) return false;
+        return from < to ? now >= from && now < to : now >= from || now < to;
+    }
+
+    static final int EVENT_RESUMED = 1, EVENT_PAUSED = 2, EVENT_SCREEN_OFF = 16;
+
+    /** Foreground time per app from the day's usage events (UsageEvents order); an app still in
+     *  front counts until now. Screen off ends the open session. */
+    static java.util.Map<String, Long> foregroundMs(long[] times, String[] pkgs, int[] types, long now) {
+        java.util.Map<String, Long> out = new java.util.HashMap<>();
+        String cur = null;
+        long since = 0;
+        for (int i = 0; i < times.length; i++) {
+            int type = types[i];
+            if (type == EVENT_RESUMED) {
+                if (cur != null && !cur.equals(pkgs[i])) out.merge(cur, times[i] - since, Long::sum);
+                if (cur == null || !cur.equals(pkgs[i])) since = times[i];
+                cur = pkgs[i];
+            } else if ((type == EVENT_PAUSED && pkgs[i].equals(cur)) || (type == EVENT_SCREEN_OFF && cur != null)) {
+                out.merge(cur, times[i] - since, Long::sum);
+                cur = null;
+            }
+        }
+        if (cur != null) out.merge(cur, Math.max(0, now - since), Long::sum);
+        return out;
+    }
+
+    static boolean limitReached(long usedMs, int limitMinutes) {
+        return limitMinutes > 0 && usedMs >= limitMinutes * 60_000L;
+    }
+
     static final long RESTART_MIN_UPTIME_MS = 6L * 24 * 60 * 60_000L;
 
     /** Weekly restart: up 6+ days and 03:30-03:59, so about once a week in the dead of night.

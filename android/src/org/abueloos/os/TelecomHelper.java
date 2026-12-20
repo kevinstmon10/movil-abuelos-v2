@@ -36,6 +36,10 @@ public final class TelecomHelper {
         if (rawPhone == null || rawPhone.trim().isEmpty()) return;
         String clean = rawPhone.replaceAll("[^0-9+]", "");
         if (clean.isEmpty()) return;
+        if (!KidMode.mayCall(c, clean)) {
+            android.widget.Toast.makeText(c, R.string.kid_call_refused, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         NoticeCenter.clearMissedCallsForNumber(c, clean);
         Uri uri = Uri.fromParts("tel", clean, null);
         try {

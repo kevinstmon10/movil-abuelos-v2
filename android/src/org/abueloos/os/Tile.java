@@ -87,6 +87,11 @@ final class Tile {
         return new Tile(key, 0, label, 0, emoji, null, intent, false, pkgs);
     }
 
+    /** Kid mode: one big key that calls the first contact (HomeActivity handles the key). */
+    static Tile callHome(String label) {
+        return new Tile("callhome", 0, label, R.drawable.nb_avatar_casa, "", null, null, false);
+    }
+
     /** MÁS COSAS: opens page 2 of the home screen (HomeActivity handles the key). */
     static Tile more() {
         return new Tile(KEY_MORE, R.string.home_tile_more, R.drawable.nb_tile_more, null);
@@ -140,6 +145,11 @@ final class Tile {
     static List<Tile> homeTiles(Context c) {
         List<Tile> list = new ArrayList<>();
         list.add(new Tile("phone", R.string.tile_phone, R.drawable.nb_tile_phone, DialerActivity.class));
+        boolean kid = AbueloStore.kidMode(c);
+        AbueloStore.ContactItem home = kid ? KidMode.homeContact(c) : null;
+        if (home != null) {
+            list.add(callHome(c.getString(R.string.kid_call_home, home.name.toUpperCase(Language.locale()))));
+        }
         // WhatsApp is on by default whenever it is installed; the family can hide it.
         // iconRes 0: TileView shows the icon of the installed app, so it never looks like LLAMAR.
         if (AbueloStore.isTileEnabled(c, "whatsapp", isInstalled(c, WHATSAPP))) {
@@ -156,14 +166,14 @@ final class Tile {
         Intent lupa = new Intent(c, SimpleCameraActivity.class)
                 .putExtra(SimpleCameraActivity.EXTRA_MODE, SimpleCameraActivity.MODE_LUPA);
         list.add(new Tile("lupa", R.string.home_tile_lupa, null, R.drawable.nb_tile_lupa, "", null, lupa, false));
-        if (AbueloStore.isTileEnabled(c, "bank", false)) {
+        if (!kid && AbueloStore.isTileEnabled(c, "bank", false)) {
             list.add(new Tile("bank", R.string.tile_bank, R.drawable.nb_tile_bank, null,
                     "es.lacaixa.mobile.android.newwapicon",
                     "com.bbva.bbvacontigo",
                     "es.bancosantander.apps"));
         }
         // URGENCIA is a family switch, never added to fill an odd cell.
-        if (AbueloStore.urgentTileEnabled(c)) {
+        if (!kid && AbueloStore.urgentTileEnabled(c)) {
             list.add(new Tile("sos", R.string.btn_sos, null, R.drawable.nb_tile_sos, "", null, null, true));
         }
         RemoteApps.addCustomTiles(c, list, MAX_TILES);

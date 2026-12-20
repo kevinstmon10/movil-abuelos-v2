@@ -230,6 +230,62 @@ public final class AbueloStore {
         prefs(c).edit().putBoolean("volume_keys_free", on).commit();
     }
 
+    // ---- Kid mode (EasyOS for a child instead of an older person) ----
+
+    public static boolean kidMode(Context c) {
+        return prefs(c).getBoolean("kid_mode", false);
+    }
+
+    /** Turning it on also applies the child defaults once: no bank, PREGUNTAR or RADIO, and only
+     *  contacts may call. The family can switch any of them back afterwards. */
+    public static void setKidMode(Context c, boolean on) {
+        android.content.SharedPreferences.Editor e = prefs(c).edit().putBoolean("kid_mode", on);
+        if (on) {
+            e.putBoolean("tile_bank", false).putBoolean("tile_ask", false).putBoolean("tile_radio", false)
+                    .putBoolean("block_unknown_callers", true);
+        }
+        e.commit();
+    }
+
+    /** Minutes a day for an app in kid mode; 0 = no limit. */
+    public static int appLimitMinutes(Context c, String pkg) {
+        return prefs(c).getInt("kid_limit_" + pkg, 0);
+    }
+
+    public static void setAppLimitMinutes(Context c, String pkg, int minutes) {
+        prefs(c).edit().putInt("kid_limit_" + pkg, Math.max(0, minutes)).commit();
+    }
+
+    /** Kid quiet hours: "bed" every day, "school" Monday to Friday. */
+    public static boolean kidWindowOn(Context c, String which) {
+        return prefs(c).getBoolean("kid_" + which + "_on", "bed".equals(which));
+    }
+
+    public static void setKidWindowOn(Context c, String which, boolean on) {
+        prefs(c).edit().putBoolean("kid_" + which + "_on", on).commit();
+    }
+
+    public static String kidWindowFrom(Context c, String which) {
+        return prefs(c).getString("kid_" + which + "_from", "bed".equals(which) ? "21:00" : "08:00");
+    }
+
+    public static String kidWindowTo(Context c, String which) {
+        return prefs(c).getString("kid_" + which + "_to", "bed".equals(which) ? "07:00" : "14:00");
+    }
+
+    public static void setKidWindow(Context c, String which, String fromHm, String toHm) {
+        prefs(c).edit().putString("kid_" + which + "_from", fromHm).putString("kid_" + which + "_to", toHm).commit();
+    }
+
+    /** Packages kid mode suspended, so it lifts exactly those and never one the family paused. */
+    public static java.util.Set<String> kidSuspended(Context c) {
+        return new java.util.HashSet<>(prefs(c).getStringSet("kid_suspended", java.util.Collections.emptySet()));
+    }
+
+    public static void setKidSuspended(Context c, java.util.Set<String> pkgs) {
+        prefs(c).edit().putStringSet("kid_suspended", new java.util.HashSet<>(pkgs)).commit();
+    }
+
     public static boolean weeklyRestartOn(Context c) {
         return prefs(c).getBoolean("weekly_restart", true);
     }

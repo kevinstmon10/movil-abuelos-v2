@@ -819,6 +819,18 @@ public class HomeActivity extends Activity {
         if (now - lastLaunchAt < Ui.HOME_LAUNCH_DEBOUNCE_MS) return;
         if (Tile.KEY_MORE.equals(tile.key)) { lastLaunchAt = now; showPage(page + 1); return; }
         if ("sos".equals(tile.key)) { lastLaunchAt = now; startUrgent(); return; }
+        String kidBlock = KidMode.blockedReason(this, tile, appName(tile));
+        if (kidBlock != null) {
+            lastLaunchAt = now;
+            Sheet.message(this, R.drawable.ic_shield, null, kidBlock);
+            return;
+        }
+        if ("callhome".equals(tile.key)) {
+            lastLaunchAt = now;
+            AbueloStore.ContactItem home = KidMode.homeContact(this);
+            if (home != null) TelecomHelper.placeDirectCall(this, home.phone);
+            return;
+        }
 
         // Anti-vishing shield: the bank never opens during a phone call, on either page.
         if (tile.isBank() && StatusCenter.isInCall(this)) {

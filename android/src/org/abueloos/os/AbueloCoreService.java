@@ -125,6 +125,7 @@ public final class AbueloCoreService extends Service {
             // lock is cleared, so a reboot days later cannot bring it back (FamilyRules.currentLock).
             AbueloStore.familyPinLock(AbueloCoreService.this);
             maybeWeeklyRestart();
+            KidMode.enforce(AbueloCoreService.this);
             handler.postDelayed(this, TICK_MS);
         }
     };

@@ -98,6 +98,7 @@ fi
 echo "==> 6. Permisos especiales (Brillo mínimo, No Molestar, Exención de batería y Alarmas exactas)..."
 adb shell appops set "$PKG" WRITE_SETTINGS allow >/dev/null 2>&1 || true
 adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
+adb shell appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true # modo niño: minutos por app
 adb shell cmd notification allow_dnd "$PKG" >/dev/null 2>&1 || true
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1 || true
 

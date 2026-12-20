@@ -23,24 +23,25 @@ final class LocalMedicinesPanel {
     private LocalMedicinesPanel() {}
 
     static void add(FamilyActivity a, LinearLayout col, Runnable rerender) {
-        col.addView(FamilyPanelViews.sectionHeader(a, a.getString(R.string.family_section_medicines)));
+        col.addView(FamilyPanelViews.sectionHeader(a, KidMode.text(a, R.string.family_section_medicines, R.string.kid_section_reminders)));
         if (CloudApi.isConfigured(a)) {
             col.addView(FamilyPanelViews.paragraph(a, a.getString(R.string.family_medicines_cloud)));
             return;
         }
         List<AbueloStore.ReminderItem> list = new ArrayList<>(AbueloStore.reminders(a));
         list.sort((x, y) -> x.timeHm.compareTo(y.timeHm));
-        col.addView(FamilyPanelViews.paragraph(a, a.getString(list.isEmpty()
-                ? R.string.family_medicines_none : R.string.family_medicines_hint)));
+        col.addView(FamilyPanelViews.paragraph(a, list.isEmpty()
+                ? KidMode.text(a, R.string.family_medicines_none, R.string.kid_reminders_none)
+                : KidMode.text(a, R.string.family_medicines_hint, R.string.kid_reminders_hint)));
         for (AbueloStore.ReminderItem r : list) {
             addButton(a, col, a.getString(R.string.family_medicine_row, r.timeHm, r.title),
                     () -> actions(a, r, rerender));
         }
         if (list.size() >= FamilyRules.MAX_MEDICINES) {
-            col.addView(FamilyPanelViews.paragraph(a, a.getString(R.string.family_medicines_full, FamilyRules.MAX_MEDICINES)));
+            col.addView(FamilyPanelViews.paragraph(a, a.getString(KidMode.on(a) ? R.string.kid_reminders_full : R.string.family_medicines_full, FamilyRules.MAX_MEDICINES)));
             return;
         }
-        addButton(a, col, a.getString(R.string.family_medicine_add), () -> edit(a, null, "", "09:00", rerender));
+        addButton(a, col, KidMode.text(a, R.string.family_medicine_add, R.string.kid_reminder_add), () -> edit(a, null, "", "09:00", rerender));
     }
 
     private static void addButton(FamilyActivity a, LinearLayout col, CharSequence label, Runnable action) {
@@ -79,7 +80,7 @@ final class LocalMedicinesPanel {
         if (!a.panelOpen()) return;
         final String[] time = {timeHm};
         EditText titleBox = new EditText(a);
-        titleBox.setHint(R.string.family_medicine_name);
+        titleBox.setHint(KidMode.text(a, R.string.family_medicine_name, R.string.kid_reminder_name));
         titleBox.setText(title);
         titleBox.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         titleBox.setSingleLine(true);
@@ -104,7 +105,7 @@ final class LocalMedicinesPanel {
         box.addView(titleBox);
         box.addView(timeKey, FamilyPanelViews.params(a, FamilyPanelViews.GAP_DP));
         AlertDialog dialog = new AlertDialog.Builder(a)
-                .setTitle(id == null ? R.string.family_medicine_add : R.string.family_contact_edit)
+                .setTitle(id == null ? KidMode.text(a, R.string.family_medicine_add, R.string.kid_reminder_add) : a.getString(R.string.family_contact_edit))
                 .setView(box)
                 .setPositiveButton(R.string.family_contact_save, (d, w) -> {
                     String t = FamilyRules.cleanMedicineTitle(titleBox.getText().toString());
@@ -116,7 +117,7 @@ final class LocalMedicinesPanel {
                         AbueloStore.updateReminder(a, id, t, time[0]);
                     }
                     ReminderScheduler.rescheduleAll(a);
-                    Toast.makeText(a, R.string.family_medicine_saved, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, KidMode.text(a, R.string.family_medicine_saved, R.string.kid_reminder_saved), Toast.LENGTH_SHORT).show();
                     rerender.run();
                 })
                 .setNegativeButton(R.string.family_cancel, null)

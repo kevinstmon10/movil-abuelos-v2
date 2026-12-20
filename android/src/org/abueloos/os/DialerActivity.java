@@ -208,7 +208,9 @@ public final class DialerActivity extends Activity {
 
         Key dial = Ui.key(this, Key.Kind.NEUTRAL, Key.Size.SECONDARY, R.drawable.ic_dialpad,
                 getString(R.string.dialer_dial_number), null, this::openKeypad);
-        if (Lines.all(this).isEmpty() && (RemoteStore.pairingCode(this).isEmpty() || AbueloStore.supabaseUrl(this).isEmpty())) {
+        if (KidMode.on(this)) {
+            // Kid mode: contacts only, so no keypad to dial a stranger.
+        } else if (Lines.all(this).isEmpty() && (RemoteStore.pairingCode(this).isEmpty() || AbueloStore.supabaseUrl(this).isEmpty())) {
             content.addView(dial, rowParams(Key.Size.SECONDARY.heightPx(this), gap));
         } else {
             LinearLayout actions = new LinearLayout(this);

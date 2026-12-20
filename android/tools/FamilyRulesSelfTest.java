@@ -16,6 +16,7 @@ public final class FamilyRulesSelfTest {
         medicines();
         weeklyRestart();
         storage();
+        kidRules();
         if (failures > 0) {
             System.out.println("FAMILY RULES SELFTEST FAILED: " + failures);
             System.exit(1);
@@ -75,6 +76,35 @@ public final class FamilyRulesSelfTest {
         check("time hour 24", FamilyRules.timeHm(24, 0) == null);
         check("time minute 60", FamilyRules.timeHm(10, 60) == null);
         check("time negative", FamilyRules.timeHm(-1, 0) == null);
+    }
+
+    private static void kidRules() {
+        check("21:30 parsed", FamilyRules.minutesOfDay("21:30") == 1290);
+        check("bad time", FamilyRules.minutesOfDay("25:00") == -1 && FamilyRules.minutesOfDay("9:00") == -1);
+        int bedFrom = 21 * 60, bedTo = 7 * 60;
+        check("bed 23:00 inside", FamilyRules.inWindow(23 * 60, bedFrom, bedTo));
+        check("bed 06:59 inside", FamilyRules.inWindow(6 * 60 + 59, bedFrom, bedTo));
+        check("bed 07:00 outside", !FamilyRules.inWindow(7 * 60, bedFrom, bedTo));
+        check("bed 20:59 outside", !FamilyRules.inWindow(20 * 60 + 59, bedFrom, bedTo));
+        check("school 10:00 inside", FamilyRules.inWindow(600, 480, 840));
+        check("school 14:00 outside", !FamilyRules.inWindow(840, 480, 840));
+        check("equal ends never", !FamilyRules.inWindow(600, 600, 600));
+        int R = FamilyRules.EVENT_RESUMED, P = FamilyRules.EVENT_PAUSED, OFF = FamilyRules.EVENT_SCREEN_OFF;
+        java.util.Map<String, Long> m = FamilyRules.foregroundMs(
+                new long[]{0, 100, 100, 250, 300, 400},
+                new String[]{"tik", "tik", "yt", "yt", "tik", "tik"},
+                new int[]{R, P, R, P, R, OFF}, 1000);
+        check("tik two sessions", m.get("tik") == 200L);
+        check("yt one session", m.get("yt") == 150L);
+        java.util.Map<String, Long> open = FamilyRules.foregroundMs(
+                new long[]{500}, new String[]{"tik"}, new int[]{R}, 800);
+        check("open app counts to now", open.get("tik") == 300L);
+        java.util.Map<String, Long> swap = FamilyRules.foregroundMs(
+                new long[]{0, 100}, new String[]{"a", "b"}, new int[]{R, R}, 150);
+        check("resume of other closes", swap.get("a") == 100L && swap.get("b") == 50L);
+        check("limit reached", FamilyRules.limitReached(30 * 60_000L, 30));
+        check("limit not reached", !FamilyRules.limitReached(29 * 60_000L, 30));
+        check("no limit", !FamilyRules.limitReached(999 * 60_000L, 0));
     }
 
     private static void storage() {

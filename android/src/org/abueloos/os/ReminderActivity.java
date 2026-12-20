@@ -211,7 +211,7 @@ public final class ReminderActivity extends Activity {
     private void build() {
         boolean fasting = item.fastingAlert;
         LinearLayout content = Ui.screen(this,
-                getString(fasting ? R.string.reminder_title_fasting : R.string.reminder_title), false);
+                (fasting ? getString(R.string.reminder_title_fasting) : KidMode.text(this, R.string.reminder_title, R.string.kid_reminder_title)), false);
 
         content.addView(buildPhotoCard(fasting), new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -242,7 +242,7 @@ public final class ReminderActivity extends Activity {
                 ? Ui.key(this, Key.Kind.GO, Key.Size.PRIMARY_2LINE, R.drawable.ic_check,
                         getString(R.string.reminder_fasting_ok), getString(R.string.reminder_fasting_ok_sub), this::onYes)
                 : Ui.key(this, Key.Kind.GO, Key.Size.PRIMARY_2LINE, R.drawable.ic_check,
-                        getString(R.string.reminder_yes), getString(R.string.reminder_yes_sub), this::onYes);
+                        getString(R.string.reminder_yes), KidMode.text(this, R.string.reminder_yes_sub, R.string.kid_reminder_yes_sub), this::onYes);
         LinearLayout.LayoutParams ylp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Key.Size.PRIMARY_2LINE.heightPx(this));
         ylp.topMargin = Ui.gapPx(this);
@@ -274,7 +274,7 @@ public final class ReminderActivity extends Activity {
         Bitmap photo = fasting ? null : loadBoxPhoto(item.boxPhotoPath);
         if (photo != null) {
             img.setImageBitmap(photo);
-            img.setContentDescription(getString(R.string.reminder_photo_described));
+            img.setContentDescription(KidMode.text(this, R.string.reminder_photo_described, R.string.kid_reminder_photo));
         } else {
             img.setImageResource(fasting ? R.drawable.nb_reminder_ayunas : R.drawable.nb_reminder_pills);
             img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -528,6 +528,7 @@ public final class ReminderActivity extends Activity {
     /** «la pastilla de la tensión», «tu medicina: sintrom». */
     private String doseObject(String title) {
         String t = title == null ? "" : title.trim().toLowerCase(Language.locale());
+        if (KidMode.on(this)) return t.isEmpty() ? getString(R.string.kid_reminder_default) : t; // «lavarse los dientes»
         if (t.isEmpty()) return getString(R.string.reminder_dose_default);
         for (String a : getResources().getStringArray(R.array.reminder_dose_articles)) {
             if (t.startsWith(a + " ")) return t;

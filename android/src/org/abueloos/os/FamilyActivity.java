@@ -794,14 +794,17 @@ public class FamilyActivity extends Activity {
      */
     private void addFunctions(LinearLayout parent) {
         parent.addView(FamilyPanelViews.sectionHeader(this, getString(R.string.family_section_functions)));
+        KidPanel.add(this, parent, this::renderPanel);
 
         LinearLayout col = addGroup(parent, R.string.family_group_home, R.string.family_group_home_hint);
         addButton(col, getString(R.string.family_order_open), () -> HomeOrderPanel.show(this));
         boolean simple = AbueloStore.isTileEnabled(this, "plain_labels", false);
         addToggle(col, R.string.family_plain_labels, simple,
                 () -> AbueloStore.setTileEnabled(this, "plain_labels", !simple));
-        boolean bankOn = AbueloStore.isTileEnabled(this, "bank", false);
-        addToggle(col, R.string.family_toggle_bank, bankOn, () -> AbueloStore.setTileEnabled(this, "bank", !bankOn));
+        if (!KidMode.on(this)) {
+            boolean bankOn = AbueloStore.isTileEnabled(this, "bank", false);
+            addToggle(col, R.string.family_toggle_bank, bankOn, () -> AbueloStore.setTileEnabled(this, "bank", !bankOn));
+        }
         boolean radioOn = AbueloStore.isTileEnabled(this, "radio", true);
         addToggle(col, R.string.family_toggle_radio, radioOn, () -> AbueloStore.setTileEnabled(this, "radio", !radioOn));
         boolean askOn = AbueloStore.isTileEnabled(this, "ask", true);
@@ -919,6 +922,11 @@ public class FamilyActivity extends Activity {
             return;
         }
         open(target);
+    }
+
+    /** Opens an Android settings screen in the 15-minute maintenance window (KidPanel). */
+    void openSettingsScreen(Intent i) {
+        open(i);
     }
 
     private LinearLayout addGroup(LinearLayout parent, int titleRes, int hintRes) {
