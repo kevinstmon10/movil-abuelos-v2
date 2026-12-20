@@ -29,7 +29,7 @@ echo "    Conectado: $MODEL (Android SDK $SDK_VER)"
 echo "==> Compilando abueloos.apk..."
 bash "$ROOT/android/build.sh"
 
-echo "==> 2. Instalando AbueloOS ($APK)..."
+echo "==> 2. Instalando EasyOS ($APK)..."
 adb install -r "$APK"
 
 # WhatsApp comes preinstalled so its button shows on the home screen from day one.
@@ -69,7 +69,7 @@ fi
 echo "==> 4. Configurando navegación clásica de 3 botones grandes (sin gestos accidentales en bordes)..."
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton >/dev/null 2>&1 || true
 
-echo "==> 5. Asignando AbueloOS como Pantalla de Inicio, Teléfono Principal XXL (ROLE_DIALER) y navegador sencillo..."
+echo "==> 5. Asignando EasyOS como Pantalla de Inicio, Teléfono Principal XXL (ROLE_DIALER) y navegador sencillo..."
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME "$PKG" 0 >/dev/null 2>&1 || true
 adb shell cmd role add-role-holder --user 0 android.app.role.DIALER "$PKG" 0 >/dev/null 2>&1 || true
 adb shell cmd role add-role-holder --user 0 android.app.role.CALL_SCREENING "$PKG" 0 >/dev/null 2>&1 || true
@@ -92,7 +92,7 @@ if ! is_home_holder; then
   adb shell cmd role add-role-holder --user 0 android.app.role.HOME "$PKG" 0 >/dev/null 2>&1 || true
 fi
 if ! is_home_holder; then
-  echo "    ⚠️  Android aún no tiene a AbueloOS como pantalla de inicio. Como propietario del dispositivo, AbueloOS se pone él solo como inicio al arrancar; si al final no aparece, pulsa el botón de inicio del móvil."
+  echo "    ⚠️  Android aún no tiene a EasyOS como pantalla de inicio. Como propietario del dispositivo, EasyOS se pone él solo como inicio al arrancar; si al final no aparece, pulsa el botón de inicio del móvil."
 fi
 
 echo "==> 6. Permisos especiales (Brillo mínimo, No Molestar, Exención de batería y Alarmas exactas)..."
@@ -120,13 +120,15 @@ for noisy in com.motorola.moto com.motorola.actions com.motorola.genie com.googl
   adb shell cmd appops set "$noisy" POST_NOTIFICATION ignore >/dev/null 2>&1 || true
 done
 
-echo "==> 9. Lanzando AbueloOS..."
+echo "==> 9. Lanzando EasyOS..."
 # Wake the screen first: an activity started while the screen is off is paused at once.
 adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
 adb shell am start -n "$PKG/.HomeActivity" >/dev/null
 
-echo "==> 10. Conectando con la nube familiar (AbueloOS Familia)..."
-if grep -q '^ABUELOOS_SUPABASE_URL=' "$ROOT/.env" 2>/dev/null; then
+echo "==> 10. Conectando con la nube familiar (EasyOS Familia)..."
+if [ "${SIN_NUBE:-0}" = "1" ]; then
+  echo "    SIN_NUBE=1: el móvil queda local, sin conectar a la nube."
+elif grep -q '^ABUELOOS_SUPABASE_URL=' "$ROOT/.env" 2>/dev/null; then
   bash "$ROOT/scripts/connect_cloud.sh" || echo "    No se pudo conectar ahora; repetir luego con scripts/connect_cloud.sh"
 else
   echo "    Sin datos de la nube en .env: el móvil funciona sin conexión familiar."
@@ -135,9 +137,9 @@ fi
 
 echo ""
 echo "============================================================================"
-echo "✅ ¡LISTO! $MODEL aprovisionado con AbueloOS."
+echo "✅ ¡LISTO! $MODEL aprovisionado con EasyOS."
 echo "   - Para Wi-Fi o cuentas: pantalla FAMILIA (mantén pulsada 4 segundos la parte derecha de la franja"
 echo "     oscura de la hora) › «Abrir Ajustes de Android (wifi, cuentas)»."
 echo "     Los perfiles salen al conectar la nube (scripts/connect_cloud.sh)."
-echo "   - Recuerda quitar el código PIN de la tarjeta SIM antes de entregárselo al abuelo."
+echo "   - Recuerda quitar el código PIN de la tarjeta SIM antes de entregárselo."
 echo "============================================================================"
