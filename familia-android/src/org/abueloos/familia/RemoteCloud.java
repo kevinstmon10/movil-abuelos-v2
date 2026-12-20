@@ -23,7 +23,7 @@ import java.util.concurrent.Executors;
 final class RemoteCloud {
     private RemoteCloud() {}
 
-    static final String CREATED_BY = "AbueloOS Familia (Android)";
+    static final String CREATED_BY = "EasyOS Familia (Android)";
     private static final long SUMMARY_TTL_MS = 15_000;
     private static final int ORDERS_SHOWN = 15;
     private static final String PREFS = "familia_apps";

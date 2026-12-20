@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">AbueloOS</string>
+    <string name="app_name">EasyOS</string>
     <string name="tile_phone">CHIAMA</string>
     <string name="tile_ask">CHIEDI</string>
     <string name="tile_photos">FOTO</string>
@@ -9,13 +9,13 @@
     <string name="tile_bank">LA MIA BANCA</string>
     <string name="tile_whatsapp">WHATSAPP</string>
     <string name="btn_sos">EMERGENZA</string>
-    <string name="splash_company">AbueloOS</string>
+    <string name="splash_company">EasyOS</string>
     <string name="splash_starting">Il telefono si sta accendendo…</string>
-    <string name="lock_title">AbueloOS</string>
-    <string name="family_title">Pannello famiglia · AbueloOS</string>
+    <string name="lock_title">EasyOS</string>
+    <string name="family_title">Pannello famiglia · EasyOS</string>
     <string name="family_all_apps">Tutte le app installate</string>
-    <string name="core_channel">Protezione AbueloOS</string>
-    <string name="core_active">AbueloOS è attivo</string>
+    <string name="core_channel">Protezione EasyOS</string>
+    <string name="core_active">EasyOS è attivo</string>
     <string name="core_active_text">Audio, luminosità e collegamento con la famiglia protetti</string>
     <string name="power_low_named">%1$s, la batteria è quasi scarica. Metti il telefono in carica.</string>
     <string name="power_low">La batteria è quasi scarica. Metti il telefono in carica.</string>

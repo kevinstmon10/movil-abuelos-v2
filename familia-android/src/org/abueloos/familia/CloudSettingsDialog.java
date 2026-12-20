@@ -30,7 +30,7 @@ final class CloudSettingsDialog {
         // ---- Status ------------------------------------------------------------------------
         LinearLayout statusCard = Ui.card(a);
         body.addView(statusCard);
-        body.addView(Ui.footer(a, "La nube es el buzón entre esta app y los móviles de los abuelos: aquí "
+        body.addView(Ui.footer(a, "La nube es el buzón entre esta app y los móviles de las personas mayores: aquí "
                 + "dejas contactos, medicinas y ajustes, y su móvil los recoge cada "
                 + FamilyStore.PHONE_SYNC_MINUTES + " minutos y deja su batería y ubicación."));
 

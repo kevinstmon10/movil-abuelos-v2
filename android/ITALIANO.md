@@ -1,13 +1,13 @@
-# AbueloOS in italiano
+# EasyOS in italiano
 
 Dalla versione 3.4.1 l’app Android per la persona anziana è disponibile in italiano e spagnolo. È la stessa app gratuita. I nomi, le foto, le note e i promemoria della famiglia rimangono come li hai inseriti.
 
 ## Installare o aggiornare
 
-1. Sul telefono della persona anziana scarica [AbueloOS 3.4.1 per Android](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.1/AbueloOS-3.4.1.apk). Serve Android 9 o una versione successiva.
+1. Sul telefono della persona anziana scarica [EasyOS 3.4.1 per Android](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.1/AbueloOS-3.4.1.apk). Serve Android 9 o una versione successiva.
 2. Fai una copia dei dati importanti. Apri il file. Se avevi già installato la versione ufficiale 3.4, scegli **Aggiorna**. Non occorre formattare il telefono. Se Android rifiuta l’aggiornamento, conserva l’app e controlla la firma e la versione.
-3. Apri **AbueloOS**. Se il telefono è impostato in italiano, la schermata iniziale mostra **Chiama**, **Foto**, **Chiedi**, **Radio**, **Fotocamera** e **Altro**. Il contenuto dipende dalle impostazioni della famiglia. Sugli schermi piccoli il pulsante della fotocamera si chiama **Scatta**.
-4. Su Android 13 o successivo puoi scegliere l’italiano o lo spagnolo solo per AbueloOS nelle impostazioni della lingua delle app. Su Android 9–12 l’app segue le lingue di sistema. Se non trova una lingua supportata, usa lo spagnolo.
+3. Apri **EasyOS**. Se il telefono è impostato in italiano, la schermata iniziale mostra **Chiama**, **Foto**, **Chiedi**, **Radio**, **Fotocamera** e **Altro**. Il contenuto dipende dalle impostazioni della famiglia. Sugli schermi piccoli il pulsante della fotocamera si chiama **Scatta**.
+4. Su Android 13 o successivo puoi scegliere l’italiano o lo spagnolo solo per EasyOS nelle impostazioni della lingua delle app. Su Android 9–12 l’app segue le lingue di sistema. Se non trova una lingua supportata, usa lo spagnolo.
 
 ## Usare la voce
 

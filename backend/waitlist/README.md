@@ -1,7 +1,7 @@
-# Lista de espera de AbueloOS
+# Lista de espera de EasyOS
 
 Algunas familias no quieren preparar el teléfono ellas mismas. Pueden apuntarse a una
-lista de espera para comprar un teléfono ya preparado («móvil listo») o para **AbueloOS Plus**
+lista de espera para comprar un teléfono ya preparado («móvil listo») o para **EasyOS Plus**
 (la cuota mensual), o para los dos. **Nadie paga nada** hasta que lo que han marcado
 esté listo; entonces se les contacta (correo, llamada o WhatsApp, como prefieran)
 para darles la información y ver si de verdad lo quieren. Cada persona deja su correo, su teléfono o los dos.

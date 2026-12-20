@@ -34,7 +34,7 @@
     <string name="family_in_call">Ora non puoi farlo. Sei al telefono.</string>
     <string name="family_status_protected">Protezione attiva</string>
     <string name="family_status_maintenance">Modalità tecnica attiva per 15 minuti</string>
-    <string name="family_status_unprotected">Protezione disattivata. AbueloOS non gestisce questo telefono</string>
+    <string name="family_status_unprotected">Protezione disattivata. EasyOS non gestisce questo telefono</string>
     <string name="family_status_profile">Profilo: %1$s</string>
     <string name="family_status_demo">Profilo di prova con dati di fantasia</string>
     <string name="family_status_no_cloud">Questo telefono non è collegato al cloud della famiglia.</string>
@@ -57,8 +57,8 @@
     <string name="family_profile_done">Profilo di %1$s. Caricamento dei dati…</string>
     <string name="family_cancel">Annulla</string>
     <string name="family_section_functions">Funzioni</string>
-    <string name="family_default_dialer">Usa AbueloOS come app predefinita per le chiamate</string>
-    <string name="family_default_dialer_done">AbueloOS è già l’app predefinita per le chiamate</string>
+    <string name="family_default_dialer">Usa EasyOS come app predefinita per le chiamate</string>
+    <string name="family_default_dialer_done">EasyOS è già l’app predefinita per le chiamate</string>
     <string name="family_toggle_bank">Pulsante LA MIA BANCA nella schermata iniziale</string>
     <string name="family_toggle_radio">Pulsante RADIO nella schermata iniziale</string>
     <string name="family_toggle_quiet">Silenzioso per un’ora (in chiesa o dal medico)</string>
@@ -74,7 +74,7 @@
     <string name="family_release_prompt">Scrivi SBLOCCA per disattivare la protezione</string>
     <string name="family_release_word">SBLOCCA</string>
     <string name="family_release_confirm">Disattiva la protezione</string>
-    <string name="family_release_done">Protezione disattivata. AbueloOS non gestisce più il telefono.</string>
+    <string name="family_release_done">Protezione disattivata. EasyOS non gestisce più il telefono.</string>
     <string name="family_release_failed">Non riesco a disattivare la protezione.</string>
     <string name="tile_youtube">YOUTUBE</string>
     <string name="tile_maps">MAPPE</string>
@@ -126,7 +126,7 @@
     <string name="family_tests_hide">Nascondi le prove</string>
     <string name="family_group_android">Impostazioni di Android</string>
     <string name="family_group_android_hint">Wi-Fi, account e installare app. Per 15 minuti il telefono resta senza protezione.</string>
-    <string name="family_group_danger">Togliere AbueloOS</string>
+    <string name="family_group_danger">Togliere EasyOS</string>
     <string name="family_group_danger_hint">Lascia il telefono come un Android normale. Solo se volete davvero toglierlo.</string>
     <string name="family_toggle_ask">Pulsante CHIEDI nella schermata iniziale</string>
     <string name="family_order_open">Cambia l\'ordine dei pulsanti</string>

@@ -125,7 +125,7 @@ public final class AbueloStore {
 
     // Avoid inventing a name or gender when no profile has been entered.
     static String greetingName(Context c) {
-        return Language.italian() ? prefs(c).getString("elder_name", "") : elderName(c);
+        return prefs(c).getString("elder_name", "");
     }
 
     public static String elderName(Context c) {

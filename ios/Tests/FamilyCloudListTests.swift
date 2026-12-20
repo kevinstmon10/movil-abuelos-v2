@@ -128,7 +128,7 @@ final class FamilyCloudListTests: XCTestCase {
 
         await store.saveCloudCredentials(url: base, key: "sb_publishable_stub")
         XCTAssertEqual(store.toast?.kind, .info)
-        XCTAssertTrue(store.toast?.text.contains("abuelos de ejemplo") == true, store.toast?.text ?? "no toast")
+        XCTAssertTrue(store.toast?.text.contains("personas mayores de ejemplo") == true, store.toast?.text ?? "no toast")
         await store.refresh()
 
         let uploads = ElderListStub.requests.filter { $0.method != "GET" }
@@ -224,7 +224,7 @@ final class FamilyCloudListTests: XCTestCase {
 
         XCTAssertTrue(store.reminders.isEmpty)
         XCTAssertEqual(store.toast?.kind, .info)
-        XCTAssertTrue(store.toast?.text.contains("abuelos de ejemplo") == true, store.toast?.text ?? "no toast")
+        XCTAssertTrue(store.toast?.text.contains("personas mayores de ejemplo") == true, store.toast?.text ?? "no toast")
 
         store.toast = nil
         await store.refresh()

@@ -910,9 +910,9 @@ final class FamilyStore: ObservableObject {
         } else if dropped.isEmpty {
             showToast("Conectado. Se quitaron los datos de ejemplo y se subió lo que añadiste.", kind: .success)
         } else if dropped.isSubset(of: Seed.elders.map(\.id)) {
-            showToast("Conectado. Se quitaron los datos de ejemplo, también lo que añadiste a los abuelos de ejemplo, que no existen en la nube.", kind: .info)
+            showToast("Conectado. Se quitaron los datos de ejemplo, también lo que añadiste a las personas mayores de ejemplo, que no existen en la nube.", kind: .info)
         } else {
-            showToast("Conectado. Se subió lo que añadiste y se quitó de este iPhone lo de los abuelos que ya no están en la nube.", kind: .info)
+            showToast("Conectado. Se subió lo que añadiste y se quitó de este iPhone lo de las personas mayores que ya no están en la nube.", kind: .info)
         }
     }
 
@@ -929,7 +929,7 @@ final class FamilyStore: ObservableObject {
         } else if !(200..<300).contains(status) {
             cloud = .failed("HTTP \(status).")
         } else if Self.rows(data).isEmpty {
-            cloud = .failed("conecta, pero no ve a ningún abuelo. Faltan las reglas de acceso (RLS) en Supabase.")
+            cloud = .failed("conecta, pero no ve a ninguna persona mayor. Faltan las reglas de acceso (RLS) en Supabase.")
         } else {
             cloud = .ok(Date())
         }
@@ -953,8 +953,8 @@ final class FamilyStore: ObservableObject {
         if !dropped.isEmpty {
             // e.g. rows added to the sample family by a build that could not upload them.
             showToast(dropped.isSubset(of: Seed.elders.map(\.id))
-                      ? "Se quitó de este iPhone lo que añadiste a los abuelos de ejemplo, que no existen en la nube."
-                      : "Se quitó de este iPhone lo de los abuelos que ya no están en la nube.", kind: .info)
+                      ? "Se quitó de este iPhone lo que añadiste a las personas mayores de ejemplo, que no existen en la nube."
+                      : "Se quitó de este iPhone lo de las personas mayores que ya no están en la nube.", kind: .info)
         }
         let ids = elders.map(\.id).joined(separator: ",")
 
@@ -1086,10 +1086,10 @@ final class FamilyStore: ObservableObject {
         let (data, status, error) = await rawRequest("GET", "elders?select=*&order=created_at.asc,id.asc", body: nil)
         if let error { cloud = .failed(error); return nil }
         if status == 401 || status == 403 { cloud = .failed("la clave no es válida (HTTP \(status))."); return nil }
-        guard (200..<300).contains(status) else { cloud = .failed("HTTP \(status) al leer los abuelos."); return nil }
+        guard (200..<300).contains(status) else { cloud = .failed("HTTP \(status) al leer las personas mayores."); return nil }
         let rows = Self.rows(data).filter { !($0["id"] as? String ?? "").isEmpty }
         guard !rows.isEmpty else {
-            cloud = .failed("conecta, pero no ve a ningún abuelo. Faltan las reglas de acceso (RLS) en Supabase.")
+            cloud = .failed("conecta, pero no ve a ninguna persona mayor. Faltan las reglas de acceso (RLS) en Supabase.")
             return nil
         }
         return rows

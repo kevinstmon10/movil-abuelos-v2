@@ -2,7 +2,7 @@
 
 Las notas completas de cada versión están en [Releases](https://github.com/htsecurity/movil-abuelos/releases).
 
-## v3.4.0 · AbueloOS 3.4 y Familia 2.2 para Android
+## v3.4.0 · EasyOS 3.4 y Familia 2.2 para Android
 
 [Instalar o actualizar por USB](https://htsecurity.github.io/abueloos-instalador/) · [Guía de Familia](https://github.com/htsecurity/movil-abuelos/blob/v3.4.0/familia-android/README.md)
 
@@ -20,7 +20,7 @@ Descarga **AbueloOS-3.4.apk** para el teléfono de la persona mayor (Android 9 o
 
 La etiqueta v3.4.0 adopta la numeración de la aplicación Android. El APK del instalador anterior se identificaba en Android como 2.0, código 2. El nuevo es 3.4, código 7, con el mismo certificado. No hace falta instalar ninguna versión intermedia.
 
-Se comprobó la actualización en un emulador Android 10. Tras reiniciar, si Android pregunta qué aplicación usar como inicio, selecciona AbueloOS y pulsa **Siempre** si quieres dejarlo como pantalla principal. Antes de entregar el teléfono, comprueba los accesos, el sonido y los avisos. La prueba en emulador no cubre todos los modelos ni una conexión USB física.
+Se comprobó la actualización en un emulador Android 10. Tras reiniciar, si Android pregunta qué aplicación usar como inicio, selecciona EasyOS y pulsa **Siempre** si quieres dejarlo como pantalla principal. Antes de entregar el teléfono, comprueba los accesos, el sonido y los avisos. La prueba en emulador no cubre todos los modelos ni una conexión USB física.
 
 ## v0.3.0
 
@@ -30,7 +30,7 @@ Se comprobó la actualización en un emulador Android 10. Tras reiniciar, si And
   Bloquea los servidores de anuncios y rastreo más conocidos y, en los avisos de cookies más comunes, dice que no.
 - No abre webs que se hacen pasar por un banco o un servicio de pago y, durante una llamada y hasta 2 minutos
   después, no abre la web del banco (si ya la tenía abierta, la deja en blanco).
-- INTERNET sale encendido en un móvil nuevo (si cabe en su pantalla de inicio); en uno que ya tenía AbueloOS se enciende en su pantalla FAMILIA.
+- INTERNET sale encendido en un móvil nuevo (si cabe en su pantalla de inicio); en uno que ya tenía EasyOS se enciende en su pantalla FAMILIA.
 - Su agenda: avisos de citas, cumpleaños y visitas la víspera y el mismo día, en pantalla y en voz alta.
   En PREGUNTAR responde a «¿qué tengo esta tarde?», «¿qué tengo mañana?» o «¿tengo alguna cita?».
 - Solo acepta las citas firmadas con el código de vinculación, así que solo se cambian o borran desde la app de la familia.
@@ -39,7 +39,7 @@ Se comprobó la actualización en un emulador Android 10. Tras reiniciar, si And
 - Por debajo de Android 13 ya no concede dos permisos que solo existen desde Android 13. En un Android 10
   esa petición podía dejar la pantalla en blanco al arrancar (#9). No lo hemos probado en un Android 10.
 
-**En tu móvil (AbueloOS Familia, iPhone y Android):**
+**En tu móvil (EasyOS Familia, iPhone y Android):**
 
 - Pestaña «Agenda»: citas, cumpleaños y visitas, una vez, cada semana o cada año, con su aviso.
 - «Volumen de su móvil», en «Su móvil».
@@ -54,10 +54,10 @@ Se comprobó la actualización en un emulador Android 10. Tras reiniciar, si And
 - PREGUNTAR: un asistente por voz sin IA que solo escucha cuando pulsa TOCA Y HABLA.
 - URGENCIA, que la familia activa desde su app, con cuenta atrás de 3 segundos y un botón NO LLAMAR.
 - Llamadas perdidas y SMS en una tarjeta temporal; los SMS se leen en voz alta, con filtro antiestafa.
-- AbueloOS Familia también para Android.
+- EasyOS Familia también para Android.
 - Guía para instalarlo gratis pidiéndoselo a una IA.
 
 ## v0.1.0
 
 - Primera versión open source (MIT): botones gigantes con las caras de la familia, avisos de medicinas en voz alta,
-  radio con un toque, cámara con lupa y nada que se pueda desconfigurar; AbueloOS Familia para iPhone.
+  radio con un toque, cámara con lupa y nada que se pueda desconfigurar; EasyOS Familia para iPhone.

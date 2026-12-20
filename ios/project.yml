@@ -22,7 +22,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: AbueloOS Familia
+        CFBundleDisplayName: EasyOS Familia
         CFBundleDevelopmentRegion: es
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: "Graba tu voz para que el aviso de la medicina suene como tú."

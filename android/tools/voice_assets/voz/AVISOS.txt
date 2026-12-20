@@ -1,4 +1,4 @@
-AbueloOS · Voz sintética en castellano de España
+EasyOS · Voz sintética en castellano de España
 Atribuciones y origen de las locuciones
 
 Las locuciones se generaron localmente a partir de los textos de la aplicación.

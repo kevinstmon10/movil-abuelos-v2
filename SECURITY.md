@@ -1,6 +1,6 @@
 # Seguridad
 
-AbueloOS controla el móvil de una persona mayor como propietario del dispositivo, y AbueloOS Familia
+EasyOS controla el móvil de una persona mayor como propietario del dispositivo, y EasyOS Familia
 cambia a distancia sus contactos, medicinas, citas y botones. Un fallo aquí afecta a gente vulnerable,
 así que los avisos de seguridad van antes que cualquier otra cosa.
 
@@ -14,7 +14,7 @@ Solo lo vemos tú y nosotros hasta que esté arreglado.
 
 Cuéntanos:
 
-- La versión de AbueloOS o de AbueloOS Familia que tienes instalada.
+- La versión de EasyOS o de EasyOS Familia que tienes instalada.
 - El móvil y la versión de Android o iOS.
 - Los pasos para reproducirlo y qué consigue quien lo aprovecha.
 

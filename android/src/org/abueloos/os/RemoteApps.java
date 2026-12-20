@@ -76,7 +76,7 @@ final class RemoteApps {
     }
 
     static RemoteOrder.Outcome notOwner() {
-        return RemoteOrder.Outcome.failed("No se pudo: AbueloOS no es el administrador de este móvil.");
+        return RemoteOrder.Outcome.failed("No se pudo: EasyOS no es el administrador de este móvil.");
     }
 
     // ---- hide_app / show_app ----

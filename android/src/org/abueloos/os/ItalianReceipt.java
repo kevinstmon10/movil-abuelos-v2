@@ -28,8 +28,8 @@ final class ItalianReceipt {
             case "No se pudo subir la lista de apps; se reintentará.": return "Elenco delle app non inviato. Riproverò.";
             case "Orden desconocida: este móvil no sabe hacer eso.": return "Questo telefono non riconosce il comando.";
             case "El nombre de la app no es válido.": return "Nome dell’app non valido.";
-            case "No se pudo: AbueloOS no es el administrador de este móvil.":
-                return "AbueloOS non gestisce questo telefono.";
+            case "No se pudo: EasyOS no es el administrador de este móvil.":
+                return "EasyOS non gestisce questo telefono.";
             case "No está instalada en su móvil.":
             case "Esa app no está en su móvil.": return "App non installata su questo telefono.";
             case "Por seguridad, esa app no se abre ni se permite a distancia.":

@@ -62,12 +62,12 @@
     <string name="direct_on">Inicio directo · activado</string>
     <string name="direct_swipe">Al despertar, Android podrá pedir deslizar. Esto no crea una contraseña.</string>
     <string name="direct_use_android">¿Usar la pantalla de Android?</string>
-    <string name="direct_warning">Al despertar se verá AbueloOS sin deslizar. Cualquiera que abra el móvil podrá usarlo. La tapa debe encender la pantalla. Puedes volver aquí para desactivarlo.</string>
+    <string name="direct_warning">Al despertar se verá EasyOS sin deslizar. Cualquiera que abra el móvil podrá usarlo. La tapa debe encender la pantalla. Puedes volver aquí para desactivarlo.</string>
     <string name="done_action">Hecho</string>
     <string name="dose_default">Medicina</string>
     <string name="edit_action">"Editar "</string>
     <string name="edit_title">"Editar · "</string>
-    <string name="elder_default">Abuelo</string>
+    <string name="elder_default">Este móvil</string>
     <string name="enable_notices">Activar avisos</string>
     <string name="end_call">Colgar</string>
     <string name="failed_action">No se pudo</string>

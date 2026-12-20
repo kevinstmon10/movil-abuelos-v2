@@ -62,7 +62,7 @@
     <string name="direct_on">Avvio diretto · attivo</string>
     <string name="direct_swipe">All’accensione dello schermo, Android potrebbe chiederti di scorrere il dito. Non verrà creata una password.</string>
     <string name="direct_use_android">Usare la schermata di Android?</string>
-    <string name="direct_warning">Quando lo schermo si accende, vedrai subito AbueloOS. Chiunque apra il telefono potrà usarlo. La custodia deve accendere lo schermo quando la apri. Puoi disattivare questa opzione da qui.</string>
+    <string name="direct_warning">Quando lo schermo si accende, vedrai subito EasyOS. Chiunque apra il telefono potrà usarlo. La custodia deve accendere lo schermo quando la apri. Puoi disattivare questa opzione da qui.</string>
     <string name="done_action">Fatto</string>
     <string name="dose_default">Farmaco</string>
     <string name="edit_action">"Modifica "</string>

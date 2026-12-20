@@ -34,8 +34,8 @@ final class AgendaScreen {
         LinearLayout page = Ui.page(a);
         if (store.elders().isEmpty()) {
             LinearLayout card = Ui.card(a);
-            card.addView(Ui.emptyState(a, R.drawable.ic_agenda, "Sin abuelos",
-                    "Cuando la nube tenga a algún abuelo, aquí podrás apuntarle citas.", null, null));
+            card.addView(Ui.emptyState(a, R.drawable.ic_agenda, "Sin personas mayores",
+                    "Cuando la nube tenga a alguna persona mayor, aquí podrás apuntarle citas.", null, null));
             page.addView(card);
             return Ui.scroll(a, page);
         }

@@ -5,11 +5,11 @@
   <a href="README.pt.md">Português</a>
 </p>
 
-# AbueloOS
+# EasyOS
 
-**We built AbueloOS for our grandmother. To call us, she taps a photo on her Android home screen.**
+**We built EasyOS for our grandmother. To call us, she taps a photo on her Android home screen.**
 
-With **AbueloOS Familia**, you can manage contacts and reminders from your iPhone or Android phone. Remote features require pairing and a compatible family cloud. The apps are in Spanish.
+With **EasyOS Familia**, you can manage contacts and reminders from your iPhone or Android phone. Remote features require pairing and a compatible family cloud. The apps are in Spanish.
 
 <p><strong><a href="https://htsecurity.github.io/abueloos-instalador/">Install via USB</a></strong> &nbsp;·&nbsp; <a href="https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.1/AbueloOS-3.4.1.apk">APK 3.4.1 · Spanish and Italian</a> &nbsp;·&nbsp; <a href="android/ITALIANO.md">Guide in Italian</a></p>
 
@@ -17,17 +17,17 @@ With **AbueloOS Familia**, you can manage contacts and reminders from your iPhon
 
 <p align="center"><a href="https://htsecurity.github.io/movil-abuelos/a-tu-manera/en.html"><img width="100%" src="docs/a-tu-manera/historia-en.jpg" alt="A phone of their own · Watch Violeta’s story · 52 s"></a></p>
 
-**A phone of their own.** Violeta adapted AbueloOS for her parents. Her father wanted black and white buttons and a line by Vallejo each morning. Her mother preferred bright colours and photos of her four children. The public release includes optional pictograms and photo reminders.
+**A phone of their own.** Violeta adapted EasyOS for her parents. Her father wanted black and white buttons and a line by Vallejo each morning. Her mother preferred bright colours and photos of her four children. The public release includes optional pictograms and photo reminders.
 
 <a href="https://htsecurity.github.io/movil-abuelos/a-tu-manera/en.html">▶ Watch with English subtitles</a> &nbsp;·&nbsp; <sub>AI re-enactment · Sample data · <a href="https://htsecurity.github.io/movil-abuelos/a-tu-manera/abueloos.mp4">MP4</a></sub>
 
 ## Get started
 
-**[AbueloOS 3.4 · Install or update via USB](https://htsecurity.github.io/abueloos-instalador/)**
+**[EasyOS 3.4 · Install or update via USB](https://htsecurity.github.io/abueloos-instalador/)**
 
 Choose **Keep your data** to install or update without a factory reset. The USB installer offers 3.4. For Italian, install the 3.4.1 APK on the older adult’s phone. Familia is a separate app.
 
-[AbueloOS 3.4.1 APK](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.1/AbueloOS-3.4.1.apk) · [Familia 2.2 APK](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.0/Familia-2.2.apk) · [3.4.1](https://github.com/htsecurity/movil-abuelos/releases/tag/v3.4.1) · [3.4](https://github.com/htsecurity/movil-abuelos/releases/tag/v3.4.0)
+[EasyOS 3.4.1 APK](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.1/AbueloOS-3.4.1.apk) · [Familia 2.2 APK](https://github.com/htsecurity/movil-abuelos/releases/download/v3.4.0/Familia-2.2.apk) · [3.4.1](https://github.com/htsecurity/movil-abuelos/releases/tag/v3.4.1) · [3.4](https://github.com/htsecurity/movil-abuelos/releases/tag/v3.4.0)
 
 **Don't know how to program?** Ask an AI to install it for free: [watch the video tutorial (5:39)](https://youtu.be/6awlkdtrnnU)
 or [follow the step-by-step guide](#install-abueloos-for-free-by-asking-an-ai).
@@ -50,10 +50,10 @@ do not put your email, your phone number, or your family's details in them.
 <summary>In the news · Watch the earlier film</summary>
 
 - [The post on X](https://x.com/WormWoodMotorCO/status/2129667541828014284) (1.8 million views).
-- [MuyComputer](https://www.muycomputer.com/2026/12/08/abueloos-cuando-la-tecnologia-se-adapta-a-nuestros-mayores/): “AbueloOS convierte Android en un móvil para mayores”.
-- [El Chapuzas Informático](https://elchapuzasinformatico.com/2026/12/claude-elimina-basura-preinstalada-xiaomi-abueloos/): “Utiliza Claude para eliminar la basura preinstalada de Xiaomi y crear una interfaz simplificada para los abuelos: AbueloOS”.
-- [RevistaTIC](https://revistatic.net/movil/abueloos-adapta-movil-android-personas-mayores): “AbueloOS adapta gratis el móvil Android a personas mayores”.
-- [El Periódico Digital](https://www.elperiodico.digital/accesibilidad/como-abueloos-hace-el-movil-mas-facil-para-nuestros-mayores-545440.html): “Cómo AbueloOS hace el móvil más fácil para nuestros mayores”.
+- [MuyComputer](https://www.muycomputer.com/2026/12/08/abueloos-cuando-la-tecnologia-se-adapta-a-nuestros-mayores/)
+- [El Chapuzas Informático](https://elchapuzasinformatico.com/2026/12/claude-elimina-basura-preinstalada-xiaomi-abueloos/)
+- [RevistaTIC](https://revistatic.net/movil/abueloos-adapta-movil-android-personas-mayores)
+- [El Periódico Digital](https://www.elperiodico.digital/accesibilidad/como-abueloos-hace-el-movil-mas-facil-para-nuestros-mayores-545440.html)
 
 [**Watch the earlier film**](https://github.com/user-attachments/assets/2ae18fb3-26d3-4fee-b799-f344c9acdf77)
 
@@ -61,11 +61,11 @@ do not put your email, your phone number, or your family's details in them.
 
 </details>
 
-![AbueloOS on Android and AbueloOS Familia on iPhone](docs/capturas.jpg)
+![EasyOS on Android and EasyOS Familia on iPhone](docs/capturas.jpg)
 
 ## What it does
 
-**On their phone (Android, AbueloOS)**
+**On their phone (Android, EasyOS)**
 
 - A home screen with 3 family faces (one tap to call) and large buttons:
   LLAMAR (call), WHATSAPP (if it is installed), FOTOS (photos), PREGUNTAR (ask), RADIO, CÁMARA (camera), LUPA (magnifier) and, if the family turns them on,
@@ -83,7 +83,7 @@ do not put your email, your phone number, or your family's details in them.
 - Automatic silence in places you mark (church, the doctor) and sound again on the way out.
 - As device owner it stops anyone changing the language, turning on airplane mode, uninstalling apps, or factory-resetting from Settings.
 
-**On the family's phone (AbueloOS Familia, iPhone or Android)**
+**On the family's phone (EasyOS Familia, iPhone or Android)**
 
 - Battery, whether they have already used the phone today and, if the phone allows it, where it is.
 - Contacts and the order of the speed-dial faces.
@@ -95,11 +95,11 @@ do not put your email, your phone number, or your family's details in them.
 
 Changes made in the family app reach their phone on the next sync (every 3 minutes).
 
-![AbueloOS Familia on Android: contacts, medicines, and a live preview of their screen](docs/familia-android.jpg)
+![EasyOS Familia on Android: contacts, medicines, and a live preview of their screen](docs/familia-android.jpg)
 
-## Install AbueloOS for free by asking an AI
+## Install EasyOS for free by asking an AI
 
-You do not need to know how to program. You ask an AI to install it, and it builds AbueloOS on your computer
+You do not need to know how to program. You ask an AI to install it, and it builds EasyOS on your computer
 and sends it to the phone over the cable. You prepare the phone and you allow each step.
 
 **On video:** [the full tutorial, step by step (5:39)](https://youtu.be/6awlkdtrnnU) or
@@ -116,14 +116,14 @@ and sends it to the phone over the cable. You prepare the phone and you allow ea
 > `scripts/`) it matched this repository, except comments in four source files and one sample number
 > in a test under `android/tools/`, which we changed afterwards. It had earlier versions of this page and of
 > [AGENTS.md](AGENTS.md). From pressing Enter on the sentence in step 3 until the last “✓ Hecho” (“Done”) it took less
-> than 5 minutes (4 min 44 s). AbueloOS became the owner of the phone and its home screen appeared
+> than 5 minutes (4 min 44 s). EasyOS became the owner of the phone and its home screen appeared
 > by itself, without touching the phone. The model raised no error.
 >
 > We typed 3 things: the sentence in step 3; “sigue el README” (“follow the README”), after saying “No” to a card; and “Sí, es el
 > emulator-5570.” (“Yes, it is the emulator-5570.”) when it asked whether that was the right phone (it asked once). A program of
 > ours answered the cards: “1. Sí, confiar en esta carpeta y empezar” (“1. Yes, trust this folder and start”); “2. Sí, solo esta vez” (“2. Yes, just this once”) on the only red card; “No” to a normal one; and
 > “1. Sí” to the other 6 (check Java, Python, adb, and `sdkmanager`, build, see which phone was there, check that it had
-> 0 accounts, prepare it, and check that AbueloOS was the owner).
+> 0 accounts, prepare it, and check that EasyOS was the owner).
 >
 > **What did not follow this guide.** Two answers from our program: one went against this guide, and the other is a case the guide does not cover.
 > The red card (“✗ toca un archivo protegido; su
@@ -148,7 +148,7 @@ and sends it to the phone over the cable. You prepare the phone and you allow ea
 - **[Node.js 22 or newer](https://nodejs.org)**, to open freevibe.
 - **A USB cable** that carries data (some cables only charge).
 - **Your grandparent's phone:** Android 9 or newer, factory-reset, and **with no Google account**.
-- **The AbueloOS folder on your computer:** at the top of this page, the green “Code” button › “Download ZIP”, then
+- **The EasyOS folder on your computer:** at the top of this page, the green “Code” button › “Download ZIP”, then
   unzip it. If you use git: `git clone https://github.com/htsecurity/movil-abuelos.git`.
 - **Internet:** if your computer is missing Java or the Android tools, they have to be downloaded, and they are large.
 
@@ -163,11 +163,11 @@ and sends it to the phone over the cable. You prepare the phone and you allow ea
    **“Always allow from this computer”** and tap “Allow”. If it does not show now, it will show when the AI connects
    to the phone: tick it then.
 
-### 2. Open freevibe in the AbueloOS folder
+### 2. Open freevibe in the EasyOS folder
 
 [freevibe](https://github.com/htsecurity/freevibe) is an AI assistant that works in the terminal. It is **free**:
 no account, no key, and no card. Open Terminal (on a Mac: Applications › Utilities › Terminal), type `cd `
-(with a space), drag the AbueloOS folder onto the window, press Enter, then type:
+(with a space), drag the EasyOS folder onto the window, press Enter, then type:
 
 ```bash
 npx freevibe
@@ -179,7 +179,7 @@ Then freevibe asks whether you trust the folder: choose “1. Sí, confiar en es
 
 freevibe is on npm and `npx freevibe` downloads it from there (the latest version is 0.3.3, from 10 December
 2026). Opened that way, freevibe shows you the line to install it as a command, `npm install -g freevibe`, and after that
-typing `freevibe` is enough. You do not need that to install AbueloOS. The test of this guide was done with 0.3.0;
+typing `freevibe` is enough. You do not need that to install EasyOS. The test of this guide was done with 0.3.0;
 we have not repeated it with 0.3.3.
 
 > **Careful:** free models may keep what you send them (freevibe says so on its first screen).
@@ -189,9 +189,9 @@ we have not repeated it with 0.3.3.
 
 Type this sentence and press Enter. It is the sentence from the test; the guide the agent reads ([AGENTS.md](AGENTS.md)) is in Spanish:
 
-> Instala AbueloOS en el móvil de mi abuela. Está conectado por USB.
+> Instala EasyOS en el móvil de mi madre. Está conectado por USB.
 
-(Install AbueloOS on my grandmother's phone. It is connected over USB.)
+(Install EasyOS on my grandmother's phone. It is connected over USB.)
 
 ### 4. Allow each step
 
@@ -208,11 +208,11 @@ the option, or with the arrow keys and Enter; Esc is “No”.
   and offers “1. No (recomendado)”, “2. Sí, solo esta vez”, and “3. No, y explicarle qué hacer distinto”.
   - **If you want it to do the whole thing by itself**, choose **“2. Sí, solo esta vez”**, even though it says “No (recomendado)”, only when
     all three are true: the only reason in red is “✗ toca un archivo protegido; su contenido iría al modelo”;
-    the protected file is `.env` or the signing key (`android/keystore/`) in the AbueloOS folder; and none
+    the protected file is `.env` or the signing key (`android/keystore/`) in the EasyOS folder; and none
     of the “No” cases below apply. Keep in mind that, if the command reads `.env`, your signing-key
     password can reach the free model, which may keep it.
   - Choose **“1. No (recomendado)”** if the command asks for `sudo` or the computer's password, if it installs something from
-    the internet, if it touches files outside the AbueloOS folder (even if it only looks at them), or if it reads `.env` once that file already holds
+    the internet, if it touches files outside the EasyOS folder (even if it only looks at them), or if it reads `.env` once that file already holds
     the cloud keys (after [Connect the cloud](#connect-the-cloud)).
   - Read the whole command: the red line does not say everything the command does. In the test, the red card looked at `.env` and `android/keystore/`,
     but also at `$HOME/Library/Android/sdk`, outside the folder: that one was “No”.
@@ -245,13 +245,13 @@ If it still does not move forward, follow the steps by hand (further down) or op
 1. If your computer is missing something (Java, Python with Pillow, or the Android tools), it should install it.
    We have not tested this on a computer with nothing installed. In the test every card said “máximo 2 min” (“2 min at most”)
    and we do not know whether a long download gets cut off; if it does, ask it to repeat, or install it yourself by following [Build](#build).
-2. **It builds** AbueloOS. The first time it creates your signing key in `android/keystore/` and stores its password
+2. **It builds** EasyOS. The first time it creates your signing key in `android/keystore/` and stores its password
    in `.env` (on a Mac that file is hidden: in Finder, press Cmd + Shift + period to see it).
    Keep a copy of both: updates have to be signed with that same key.
 3. **It installs it** on the phone and makes it the **owner of the phone** (device owner), the **home screen**,
    and the phone app, with the permissions it needs.
-4. It checks that it worked. The phone should show AbueloOS, with its large buttons. In the test,
-   while it was preparing the phone, the AbueloOS splash screen appeared for a moment and, about 5 seconds after
+4. It checks that it worked. The phone should show EasyOS, with its large buttons. In the test,
+   while it was preparing the phone, the EasyOS splash screen appeared for a moment and, about 5 seconds after
    the install started, its home screen, without touching anything. If the previous home screen
    is still showing, turn the screen on and press the home button; if a warning says something is not responding, tap “Wait” (“Esperar”).
 
@@ -280,10 +280,10 @@ Follow [Build](#build) and [Prepare the phone](#prepare-the-phone): they are the
 3. **Remove the SIM card PIN**, in those same Settings. Otherwise, every time the phone restarts the SIM
    stays locked until someone types the PIN: your grandparent will not be able to, and until then the phone can only
    call emergency numbers. The name of the setting changes by brand: search for “SIM” in Settings.
-4. When you finish, press the phone's home button to return to AbueloOS and tap the box “TU FAMILIA ESTÁ CON EL
+4. When you finish, press the phone's home button to return to EasyOS and tap the box “TU FAMILIA ESTÁ CON EL
    MÓVIL” (“YOUR FAMILY IS ON THE PHONE”) (“TOCA AQUÍ AL ACABAR”, “TAP HERE WHEN YOU FINISH”): it shows “LISTO” (“READY”) and the phone is protected again. If you do not see that box, open the
    FAMILIA screen again and leave it with its “VOLVER AL INICIO” (“BACK TO HOME”) button: that protects it too. If you forget, technical
-   mode ends after 15 minutes and the phone protects itself again the next time the AbueloOS home screen appears,
+   mode ends after 15 minutes and the phone protects itself again the next time the EasyOS home screen appears,
    so do not leave it in Android Settings.
 
 We have not tested these steps.
@@ -292,11 +292,11 @@ We have not tested these steps.
 
 - **Without erasing the phone:** open the FAMILIA screen (hold the right side of the time bar for 4 seconds;
   if the family set a secret number, type it), tap “Quitar la protección (liberar Device Owner)” (“Remove the protection (release Device Owner)”), type LIBERAR
-  (“RELEASE”), and tap “Quitar la protección” (“Remove the protection”). When it is released, AbueloOS shows again the apps
-  it had hidden (we have not tested this on a phone yet). After that you can uninstall AbueloOS like
+  (“RELEASE”), and tap “Quitar la protección” (“Remove the protection”). When it is released, EasyOS shows again the apps
+  it had hidden (we have not tested this on a phone yet). After that you can uninstall EasyOS like
   any app and put the screen lock back.
 - **If that does not work:** factory-reset the phone from **recovery mode**, because
-  AbueloOS does not allow it from Settings. How you get there changes by brand: usually you turn the phone off and turn it on
+  EasyOS does not allow it from Settings. How you get there changes by brand: usually you turn the phone off and turn it on
   while holding the power button and a volume button (search for “recovery mode” and your model's name). Inside, with
   the volume buttons choose “Wipe data / factory reset”. Everything is erased again.
 
@@ -309,9 +309,9 @@ so any comment or suggestion is welcome: on its [issues](https://github.com/htse
 
 | Folder | What is in it |
 | --- | --- |
-| `android/` | AbueloOS (Java, no Gradle). `build.sh` compiles with aapt2/javac/d8 in seconds. |
-| `ios/` | AbueloOS Familia for iPhone (SwiftUI, iOS 17). The project is generated with XcodeGen. |
-| `familia-android/` | AbueloOS Familia for Android 8 or newer (Java, no Gradle, the same approach as `android/`). |
+| `android/` | EasyOS (Java, no Gradle). `build.sh` compiles with aapt2/javac/d8 in seconds. |
+| `ios/` | EasyOS Familia for iPhone (SwiftUI, iOS 17). The project is generated with XcodeGen. |
+| `familia-android/` | EasyOS Familia for Android 8 or newer (Java, no Gradle, the same approach as `android/`). |
 | `backend/supabase/migrations/` | Database schema (Supabase / Postgres). |
 | `scripts/` | Prepare a phone over USB (`provision_phone.sh`), connect it to the cloud (`connect_cloud.sh`), and sign test orders (`remote_order.py`). |
 | `docs/` | The project website (GitHub Pages), with the waitlist, the promo material, and the remote-control contract (`REMOTE_ORDERS.md`). |
@@ -359,9 +359,9 @@ With no cloud, the app shows a sample family so you can try it.
 2. Turn on developer options and USB debugging.
 3. Plug it in over USB and run `bash scripts/provision_phone.sh`.
 
-The script installs AbueloOS, makes it device owner, the default launcher, and the default phone app, and grants the permissions.
+The script installs EasyOS, makes it device owner, the default launcher, and the default phone app, and grants the permissions.
 If you leave the official WhatsApp APK at `vendor/WhatsApp.apk`, it installs that too (check first that WhatsApp signed it).
-AbueloOS blocks a factory reset from Settings. To remove it, see [How to undo it](#how-to-undo-it).
+EasyOS blocks a factory reset from Settings. To remove it, see [How to undo it](#how-to-undo-it).
 
 ## Connect the cloud
 
@@ -394,7 +394,7 @@ saying which phones you use and what you see on screen (do not paste the key, em
 - Location is sent only if the phone has location permission; it refreshes every 10 minutes.
 - PREGUNTAR listens only after you tap TOCA Y HABLA (“tap and speak”), using Android's speech recognizer: it uses the model
   on the phone itself if the Spanish pack is installed and, if not, Google's online recognizer.
-  AbueloOS does not record or keep the audio.
+  EasyOS does not record or keep the audio.
 - The weather sends an approximate position (the last known one, or home) to MET Norway (api.met.no);
   the CC BY credit is shown on the FAMILIA screen.
 - The news downloads headlines from the RSS feeds of El Mundo, ABC, and Europa Press.

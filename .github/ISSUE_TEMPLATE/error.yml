@@ -1,5 +1,5 @@
 name: Algo no funciona bien
-description: Un fallo en la app del abuelo o en la de la familia.
+description: Un fallo en la app de la persona mayor o en la de la familia.
 labels: ["bug"]
 body:
   - type: markdown

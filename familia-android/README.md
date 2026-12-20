@@ -1,4 +1,4 @@
-# AbueloOS Familia para Android desde Linux
+# EasyOS Familia para Android desde Linux
 
 Esta app va en el teléfono del familiar. No le asignes el papel de pantalla de inicio ni el de administrador del dispositivo. No hace falta restablecerlo.
 
@@ -29,7 +29,7 @@ En el teléfono de la persona mayor, abre **Más cosas** para acceder a **Intern
 Configura la misma nube HTTPS y vincula los móviles en **Apps de su móvil** con el código que muestra el panel Familia. Mantén los códigos en privado.
 
 1. En Familia 2.2 para Android, elige el perfil, abre **Videollamadas y ayuda** y toca **Crear mi clave**. Anota la clave de 24 caracteres y pulsa **Guardar**. Cada familiar debe crear su propia clave desde su móvil.
-2. En AbueloOS 3.4, abre **Llamar → Videollamada → Añadir familiar**, escribe un nombre y la clave de esa persona y guarda. Si no encuentras Videollamada, comprueba primero la nube y la vinculación.
+2. En EasyOS 3.4, abre **Llamar → Videollamada → Añadir familiar**, escribe un nombre y la clave de esa persona y guarda. Si no encuentras Videollamada, comprueba primero la nube y la vinculación.
 3. Pulsa el nombre o la foto para llamar. En el otro teléfono puedes contestar o rechazar. Permite la cámara y el micrófono cuando quieras participar. Pulsa **Colgar** para terminar.
 4. En **Fotos, nombres y ajustes**, comprueba los permisos y usa **Probar el timbre**. Si pierdes un teléfono, elimina su vínculo y crea otro.
 

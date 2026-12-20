@@ -1,6 +1,6 @@
 # Control a distancia: contrato entre las apps de la familia, la nube y su móvil
 
-Este documento manda para el móvil del mayor (AbueloOS), las apps de la familia (Android e iPhone)
+Este documento manda para el móvil del mayor (EasyOS), las apps de la familia (Android e iPhone)
 y la base de datos (Supabase). Si algo no cuadra con el código, manda este documento.
 
 Desde la app de la familia se le puede abrir una app en su móvil, ocultarla o volver a mostrarla,
@@ -180,7 +180,7 @@ estado `done` (100/100/100 si no hay ninguna). Es el último que se puso, no lo 
 
 **Paquete válido**: `^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$`, como mucho 150 caracteres.
 
-**Paquetes protegidos** (nunca se ocultan): el propio AbueloOS, `com.android.vending`,
+**Paquetes protegidos** (nunca se ocultan): el propio EasyOS, `com.android.vending`,
 `com.google.android.gms`, `com.google.android.gsf`, `com.android.phone`, `com.android.server.telecom`,
 cualquier marcador (`com.google.android.dialer`, `com.android.dialer` y el que tenga el móvil),
 `com.android.settings`, `com.android.systemui`, `com.google.android.permissioncontroller`,
@@ -191,7 +191,7 @@ cualquier marcador (`com.google.android.dialer`, `com.android.dialer` y el que t
 sacarían de su pantalla): `com.android.settings`, `com.android.vending`, `com.android.systemui` y la
 pantalla de inicio de fábrica.
 
-Ocultar y mostrar apps necesita que AbueloOS sea el propietario del dispositivo (Device Owner,
+Ocultar y mostrar apps necesita que EasyOS sea el propietario del dispositivo (Device Owner,
 lo deja así el script que prepara el móvil por USB). Si no lo es, la orden acaba en `failed`.
 
 ## 4. Cómo recoge y responde el móvil

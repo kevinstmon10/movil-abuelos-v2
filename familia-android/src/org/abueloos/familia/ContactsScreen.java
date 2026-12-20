@@ -52,8 +52,8 @@ final class ContactsScreen {
         LinearLayout page = Ui.page(a);
         if (e == null || store.elders().isEmpty()) {
             LinearLayout card = Ui.card(a);
-            card.addView(Ui.emptyState(a, R.drawable.ic_person, "Sin abuelos",
-                    "Cuando la nube tenga a algún abuelo, aquí podrás cambiar sus contactos.", null, null));
+            card.addView(Ui.emptyState(a, R.drawable.ic_person, "Sin personas mayores",
+                    "Cuando la nube tenga a alguna persona mayor, aquí podrás cambiar sus contactos.", null, null));
             page.addView(card);
             return Ui.scroll(a, page);
         }
