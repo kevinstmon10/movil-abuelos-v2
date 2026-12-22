@@ -451,6 +451,12 @@ final class FamilyRules {
         return from < to ? now >= from && now < to : now >= from || now < to;
     }
 
+    /** Modo noche: "on" always, "auto" inside [from, to) (crosses midnight), anything else off. */
+    static boolean darkNow(String mode, int now, int from, int to) {
+        if ("on".equals(mode)) return true;
+        return "auto".equals(mode) && inWindow(now, from, to);
+    }
+
     static final int EVENT_RESUMED = 1, EVENT_PAUSED = 2, EVENT_SCREEN_OFF = 16;
 
     /** Foreground time per app from the day's usage events (UsageEvents order); an app still in

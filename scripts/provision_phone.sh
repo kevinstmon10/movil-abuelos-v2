@@ -10,6 +10,11 @@
 # 3. Ve a Ajustes > Sistema > Opciones para desarrolladores > activa "Depuración por USB".
 # 4. Conéctalo por cable USB-C a este Mac, marca "Permitir siempre" en la pantalla del móvil y ejecuta:
 #      bash scripts/provision_phone.sh
+#
+# SIN_DUENO=1 bash scripts/provision_phone.sh  → EasyOS solo como pantalla de inicio y teléfono,
+#   SIN ser propietario del dispositivo (sin quiosco ni suspender apps). Para un niño con Family Link:
+#   instala EasyOS así ANTES de añadir la cuenta del niño, y luego configura Family Link.
+#   Family Link pone los límites de tiempo y las horas; Android no deja que convivan dos dueños.
 # ============================================================================
 set -euo pipefail
 export PATH="$(brew --prefix 2>/dev/null || echo /opt/homebrew)/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -55,11 +60,14 @@ else
 fi
 
 # No third-party install required: YouTube also opens in the built-in browser.
+SIN_DUENO="${SIN_DUENO:-0}"
 echo "==> 3. Activando modo Device Owner oficial (conservando Bootloader cerrado y Play Integrity)..."
 # Only the owner line counts (the package also shows up in other parts of the dump).
 DPM_DUMP="$(adb shell dumpsys device_policy 2>/dev/null || true)"
 # No grep -q: it exits at the first match and, under pipefail, the first grep's SIGPIPE would read as "not owner".
-if grep -A3 "Device Owner" <<<"$DPM_DUMP" | grep "admin=ComponentInfo{$PKG/" >/dev/null; then
+if [ "$SIN_DUENO" = "1" ]; then
+  echo "    SIN_DUENO=1: EasyOS NO será propietario del dispositivo (sin quiosco). Family Link podrá supervisarlo."
+elif grep -A3 "Device Owner" <<<"$DPM_DUMP" | grep "admin=ComponentInfo{$PKG/" >/dev/null; then
   echo "    Device Owner ya estaba activo para $PKG ✓"
 else
   adb shell dpm set-device-owner "$ADMIN"
@@ -103,7 +111,8 @@ adb shell cmd notification allow_dnd "$PKG" >/dev/null 2>&1 || true
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1 || true
 
 echo "==> 7. Ajustes de fluidez, pantalla sin bloqueo intermedio (Efecto Móvil de Tapa) y sincronización horaria..."
-adb shell locksettings set-disabled true || true
+# Without the owner nothing keeps her inside EasyOS, so the phone keeps its own lock screen.
+[ "$SIN_DUENO" = "1" ] || adb shell locksettings set-disabled true || true
 adb shell settings put system screen_off_timeout 120000
 adb shell settings put system screen_brightness_mode 0
 adb shell settings put system screen_brightness 185
@@ -143,4 +152,8 @@ echo "   - Para Wi-Fi o cuentas: pantalla FAMILIA (mantén pulsada 4 segundos la
 echo "     oscura de la hora) › «Abrir Ajustes de Android (wifi, cuentas)»."
 echo "     Los perfiles salen al conectar la nube (scripts/connect_cloud.sh)."
 echo "   - Recuerda quitar el código PIN de la tarjeta SIM antes de entregárselo."
+if [ "$SIN_DUENO" = "1" ]; then
+  echo "   - SIN_DUENO=1: ahora añade la cuenta del niño y configura Family Link (Ajustes › Google)."
+  echo "     En Family Link, permite EasyOS. El tiempo por app y las horas los pone Family Link."
+fi
 echo "============================================================================"

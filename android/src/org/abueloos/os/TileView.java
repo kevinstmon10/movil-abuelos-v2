@@ -12,17 +12,18 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * A home tile (§5.3): a white key (3 dp ink edge, 6 dp ink lip) holding the photoreal art on white
- * and a blue pill with the label (red only for URGENCIA). An optional green chip («SUENA») sits in
+ * A home tile (§5.3, Mosaico): a borderless white key on a soft grey lip holding a line icon
+ * and its label in dark text (LLAMAR is a green key; URGENCIA keeps its red pill). An optional green chip («SUENA») sits in
  * the art's top-right corner. The pill text is fixed chrome: it never follows the font scale.
  */
 final class TileView extends LinearLayout {
     private static final int INNER_PAD_DP = 4;
     private static final int PILL_PAD_DP = 4;
     private static final int PILL_GAP_DP = 4;
-    private static final int APP_ICON_PAD_DP = 14;
-    private static final int ART_PAD_DP = 2;
+    private static final int APP_ICON_PAD_DP = 2;
+    private static final int ICON_PAD_DP = 2;
     private static final float PILL_SP = 26f;
+    private static final float WIDE_SP = 36f;
     private static final float PILL_FLOOR_SP = 22f;
     private static final float PILL_FLOOR_TINY_SP = 20f;
     private static final float CHIP_SP = 20f;
@@ -41,11 +42,21 @@ final class TileView extends LinearLayout {
 
     /** chip: a short word on green over the art («SUENA»), or null for none. */
     TileView(Context c, Tile tile, CharSequence chip, Runnable onTap) {
+        this(c, tile, chip, false, onTap);
+    }
+
+    /**
+     * Mosaico: a borderless white key on a soft lip; LLAMAR is green. wide: the art on the left
+     * and a bigger label on the right (the first cell of the home grid spans both columns).
+     */
+    TileView(Context c, Tile tile, CharSequence chip, boolean wide, Runnable onTap) {
         super(c);
-        setOrientation(VERTICAL);
-        int pad = Ui.dp(c, INNER_PAD_DP);
+        setOrientation(wide ? HORIZONTAL : VERTICAL);
+        setGravity(Gravity.CENTER_VERTICAL);
+        int pad = Ui.dp(c, wide ? 10 : INNER_PAD_DP);
         setPadding(pad, pad, pad, pad + Ui.dp(c, Ui.LIP_DP));
         boolean simple = AbueloStore.isTileEnabled(c, "plain_labels", false);
+        boolean call = "phone".equals(tile.key);
         String label = tile.label(c);
         boolean shortCamera = tile.label == null && "camera".equals(tile.key) && Ui.shortItalianLabels(c);
         if (shortCamera) label = c.getString(R.string.camera_compact);
@@ -56,79 +67,99 @@ final class TileView extends LinearLayout {
         }
 
         FrameLayout artBox = new FrameLayout(c);
-        artBox.addView(art(c, tile, simple), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+        artBox.addView(art(c, tile), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
         if (chip != null && chip.length() > 0) {
             artBox.addView(chip(c, chip), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
         }
-        addView(artBox, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
-
-        LayoutParams plp = new LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(c, 54, 48));
-        plp.topMargin = Ui.dp(c, PILL_GAP_DP);
-        addView(pill(c, label, tile.stop), plp);
+        TextView pill = pill(c, label, tile.stop, call, wide);
+        if (wide) {
+            addView(new SquareBox(c, artBox), new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+            LayoutParams plp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
+            plp.setMarginStart(Ui.dp(c, 12));
+            addView(pill, plp);
+        } else {
+            addView(artBox, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
+            LayoutParams plp = new LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(c, 54, 48));
+            plp.topMargin = Ui.dp(c, PILL_GAP_DP);
+            addView(pill, plp);
+        }
 
         Ui.setDescription(this, shortCamera ? c.getString(R.string.tile_camera) : label);
         if (chip != null && chip.length() > 0) Ui.setState(this, chip.toString().toLowerCase(java.util.Locale.ROOT));
-        int surface = c.getColor(R.color.surface);
-        int ink = c.getColor(R.color.ink);
+        int face = c.getColor(call ? R.color.action_go : R.color.surface);
+        int lip = c.getColor(call ? R.color.action_go_lip : R.color.tile_lip);
         Ui.bindPress(this,
-                Ui.keyDrawable(c, surface, ink, Ui.EDGE_DP, ink, Ui.RADIUS_KEY_DP, false, false),
-                Ui.keyDrawable(c, surface, ink, Ui.EDGE_DP, ink, Ui.RADIUS_KEY_DP, true, false),
+                Ui.keyDrawable(c, face, face, 0f, lip, Ui.RADIUS_KEY_DP, false, false),
+                Ui.keyDrawable(c, face, face, 0f, lip, Ui.RADIUS_KEY_DP, true, false),
                 0f, onTap);
     }
 
-    /** The art always sits on white (the nb_* files are opaque). Apps show their own launcher icon. */
-    private static int symbol(String key) {
-        switch(key) {
-            case "phone": return R.drawable.ic_call;
-            case "camera": return R.drawable.ic_photo_camera;
-            case "ask": return R.drawable.ic_mic;
-            case "lupa": return R.drawable.ic_search;
-            case "radio": return R.drawable.simple_radio;
-            case "photos": return R.drawable.simple_photo;
-            case "bank": return R.drawable.simple_bank;
-            case "internet": return R.drawable.simple_globe;
-            case "more": return R.drawable.simple_grid;
+    /** Keeps the wide tile's art square: as wide as the tile is tall. */
+    private static final class SquareBox extends FrameLayout {
+        SquareBox(Context c, View child) {
+            super(c);
+            addView(child, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            int h = MeasureSpec.getSize(heightSpec);
+            int spec = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY);
+            super.onMeasure(spec, spec);
+        }
+    }
+
+    /** Mosaico line icons (the colour is in each file); 0: the tile shows an app icon or its art. */
+    private static int symbol(Tile tile) {
+        switch (tile.key) {
+            case "phone": return R.drawable.mz_phone;
+            case "callhome": return R.drawable.mz_callhome;
+            case "photos": return R.drawable.mz_photos;
+            case "ask": return R.drawable.mz_ask;
+            case "radio": return R.drawable.mz_radio;
+            case "camera": return R.drawable.mz_camera;
+            case "lupa": return R.drawable.mz_lupa;
+            case "internet": return R.drawable.mz_internet;
+            case "bank": return R.drawable.mz_bank;
+            case "sos": return R.drawable.mz_sos;
+            case Tile.KEY_MORE: return R.drawable.mz_more;
             default: return 0;
         }
     }
 
-    private static View art(Context c, Tile tile, boolean simple) {
+    private static View art(Context c, Tile tile) {
         ImageView img = new ImageView(c);
-        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // CENTER_INSIDE: icons never grow past their 96 dp, so the tall FOTOS tile is not all icon.
+        img.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int padDp = ART_PAD_DP;
-        int symbol = simple ? symbol(tile.key) : 0;
+        int padDp = ICON_PAD_DP;
+        int symbol = symbol(tile);
+        Drawable installed = symbol == 0 ? installedIcon(c, tile) : null;
         if (symbol != 0) {
-            android.graphics.drawable.Drawable icon = c.getDrawable(symbol).mutate();
-            icon.setTint(c.getColor(R.color.ink));
-            img.setImageDrawable(icon);
-            img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            padDp = 12;
-        } else if (tile.iconRes != 0) {
-            img.setImageResource(tile.iconRes);
+            img.setImageResource(symbol);
+        } else if (installed != null) {
+            img.setImageDrawable(installed);
+            padDp = APP_ICON_PAD_DP;
+        } else if (tile.customIntent != null || tile.externalPackages.length == 0) {
+            // A family web button, or YouTube in the browser.
+            img.setImageResource(R.drawable.mz_video);
         } else {
-            Drawable installed = installedIcon(c, tile);
-            if (installed != null) {
-                img.setImageDrawable(installed);
-                padDp = APP_ICON_PAD_DP;
-            } else if (tile.externalPackages.length == 0) {
-                // A family web button.
-                img.setImageResource(R.drawable.nb_tile_web_tv);
-            } else {
-                // An app that is not on the phone (the tap explains it): the phone art, as before.
-                img.setImageResource(R.drawable.nb_tile_phone);
-            }
+            // An app that is not on the phone (the tap explains it): the phone icon, as before.
+            img.setImageResource(R.drawable.mz_phone);
+            img.setColorFilter(c.getColor(R.color.ink));
         }
         int p = Ui.dp(c, padDp);
         img.setPadding(p, p, p, p);
         return img;
     }
 
-    private static TextView pill(Context c, String label, boolean stop) {
-        TextView pill = Ui.text(c, label, Ui.Type.LABEL, R.color.on_action);
-        float max = Ui.textPx(c, PILL_SP, false);
+    /** The label: dark text on the white key, white on LLAMAR, a red pill only for URGENCIA. */
+    private static TextView pill(Context c, String label, boolean stop, boolean call, boolean wide) {
+        TextView pill = Ui.text(c, label, Ui.Type.LABEL, stop || call ? R.color.on_action : R.color.ink);
+        pill.setTypeface(Ui.font(c, Ui.WEIGHT_HEAVY));
+        float max = Ui.textPx(c, wide ? WIDE_SP : PILL_SP, false);
         float floor = Ui.textPx(c, Ui.isTiny(c) ? PILL_FLOOR_TINY_SP : PILL_FLOOR_SP, false);
         pill.setTextSize(TypedValue.COMPLEX_UNIT_PX, max);
         pill.setMaxLines(1);
@@ -137,10 +168,10 @@ final class TileView extends LinearLayout {
         pill.setEllipsize(TextUtils.TruncateAt.END);
         pill.setAutoSizeTextTypeUniformWithConfiguration(Math.round(floor), Math.round(max), 1,
                 TypedValue.COMPLEX_UNIT_PX);
-        pill.setGravity(Gravity.CENTER);
+        pill.setGravity(wide ? Gravity.CENTER_VERTICAL | Gravity.START : Gravity.CENTER);
         int side = Ui.dp(c, PILL_PAD_DP);
         pill.setPadding(side, 0, side, 0);
-        pill.setBackground(Ui.rounded(c, stop ? R.color.action_stop : R.color.action_open, Ui.RADIUS_PILL_DP));
+        if (stop) pill.setBackground(Ui.rounded(c, R.color.action_stop, Ui.RADIUS_PILL_DP));
         pill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return pill;
     }

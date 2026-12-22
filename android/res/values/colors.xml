@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI v2 colour tokens (spec §4.1). Java never hardcodes a colour: every one is getColor(R.color.x). -->
 <resources>
-    <color name="page">#F1F6FA</color>
+    <color name="page">#F2F2F5</color>
+    <!-- Mosaico home: soft lip under borderless tiles, the clock card's part of the day. -->
+    <color name="tile_lip">#D5D7DE</color>
+    <color name="day_part_ink">#8A4B00</color>
+    <!-- Home battery on the clock card, and the Mosaico line icons (values-night has the dark set). -->
+    <color name="battery_ink">#14532D</color>
+    <color name="battery_low_ink">#A5233B</color>
+    <color name="icon_photos">#8A3B1A</color>
+    <color name="icon_ask">#8A4B00</color>
+    <color name="icon_radio">#1E4A8A</color>
+    <color name="icon_neutral">#44474E</color>
+    <color name="icon_lupa">#006453</color>
+    <color name="icon_internet">#164D77</color>
+    <color name="icon_bank">#14532D</color>
+    <color name="icon_stop">#A5233B</color>
+    <color name="icon_home">#9A3412</color>
     <color name="ink">#112B44</color>
 
     <!-- Text and scrims over the photo on the lock wallpaper. -->
@@ -53,4 +68,6 @@
     <color name="avatar_4">#6B21A8</color>
     <color name="avatar_5">#92400E</color>
     <color name="scrim">#CC10263E</color>
+    <!-- The clock card filling while the family holds it to open FAMILIA. -->
+    <color name="hold_fill">#4D006453</color>
 </resources>

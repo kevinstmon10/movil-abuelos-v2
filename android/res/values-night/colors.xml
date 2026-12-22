@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modo noche (Dark.java): only the tokens that change; the rest come from values/colors.xml.
+     Coloured cards (attention, info, ok) keep their light face and dark ink. -->
+<resources>
+    <color name="page">#101114</color>
+    <color name="surface">#1E2026</color>
+    <color name="ink">#ECEEF2</color>
+    <color name="ink_soft">#C3C7CF</color>
+    <color name="tile_lip">#000000</color>
+    <color name="day_part_ink">#FFB869</color>
+    <color name="battery_ink">#86EFAC</color>
+    <color name="battery_low_ink">#FCA5A5</color>
+    <color name="selected_edge">#4ADE80</color>
+    <color name="disabled_face">#2A2D34</color>
+    <color name="disabled_text">#B8BDC6</color>
+    <color name="disabled_edge">#6B7280</color>
+    <color name="icon_photos">#F4A988</color>
+    <color name="icon_ask">#FFB869</color>
+    <color name="icon_radio">#93C5FD</color>
+    <color name="icon_neutral">#D1D5DB</color>
+    <color name="icon_lupa">#6EE7B7</color>
+    <color name="icon_internet">#7DD3FC</color>
+    <color name="icon_bank">#86EFAC</color>
+    <color name="icon_stop">#FCA5A5</color>
+    <color name="icon_home">#FDBA74</color>
+    <!-- The clock card filling while the family holds it to open FAMILIA. -->
+    <color name="hold_fill">#664ADE80</color>
+</resources>

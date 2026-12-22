@@ -22,6 +22,11 @@ final class KidPanel {
             rerender.run();
         }), FamilyPanelViews.params(a, FamilyPanelViews.GAP_DP));
         if (!kid) return;
+        if (!KidMode.controlsTime(a)) {
+            mode.addView(FamilyPanelViews.paragraph(a, a.getString(R.string.family_kid_family_link)),
+                    FamilyPanelViews.params(a, FamilyPanelViews.GAP_DP));
+            return;
+        }
 
         LinearLayout time = group(a, parent, R.string.family_group_kid_time, R.string.family_group_kid_time_hint);
         if (!KidMode.canMeasure(a)) {
@@ -65,9 +70,9 @@ final class KidPanel {
                 })));
     }
 
-    private interface OnTime { void picked(String hm); }
+    interface OnTime { void picked(String hm); }
 
-    private static void pickTime(FamilyActivity a, String current, OnTime done) {
+    static void pickTime(FamilyActivity a, String current, OnTime done) {
         int mins = Math.max(0, FamilyRules.minutesOfDay(current));
         a.showTracked(new TimePickerDialog(a, (picker, h, m) -> {
             String t = FamilyRules.timeHm(h, m);

@@ -42,6 +42,12 @@ import java.util.List;
  * aloud when opened; opening it stops its own voice and ends it within 30 min.
  */
 public final class NoticeActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private static final int ICON_DP = 48;
     private static final int SPEAKER_DP = 32;
     private static final int MIN_BODY_LINES = 2;

@@ -16,6 +16,12 @@ import java.util.List;
  * the 3 s countdown (§6.6); call keys an answer offers call at once (never during a call).
  */
 public final class AskActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     /** DEV_LOCAL build only: text fed to the same pipeline as speech (tests without a microphone). */
     static final String EXTRA_DEV_TEXT = "ask_text";
     private static final long TORCH_AUTO_OFF_MS = 10 * 60_000L;

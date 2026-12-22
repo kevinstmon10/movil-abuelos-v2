@@ -44,6 +44,12 @@ import java.util.regex.Pattern;
  * Call-forwarding set-up codes are refused, and no call starts while another one is ringing or active.
  */
 public final class DialerActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private static final String TAG = "AbueloDialer";
     private static final int PAGE_SIZE = 4;
     /** Fewest keypad symbols LLAMAR AHORA accepts: 3, so short service numbers work. */

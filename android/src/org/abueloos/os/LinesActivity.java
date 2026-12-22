@@ -9,6 +9,12 @@ import android.widget.*;
 import static org.abueloos.os.Lines.*;
 
 public final class LinesActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private String editing,owner;
     private boolean settings;
     @Override public void onBackPressed(){if(settings){settings=false;render();}else finish();}

@@ -173,4 +173,9 @@
     <string name="family_kid_bed">Ora di dormire: dalle %1$s alle %2$s</string>
     <string name="family_kid_school">Scuola (da lunedì a venerdì): dalle %1$s alle %2$s</string>
     <string name="family_kid_change_hours">Cambia gli orari (prima l’inizio, poi la fine)</string>
+    <string name="family_group_dark">Schermo scuro</string>
+    <string name="family_group_dark_hint">Sfondo nero e testo chiaro: stanca meno la vista di notte.</string>
+    <string name="family_dark_always">Sempre scuro</string>
+    <string name="family_dark_auto">Scuro di notte, dalle %1$s alle %2$s</string>
+    <string name="family_kid_family_link">Questo telefono non ha la protezione completa di EasyOS. Il tempo per app e le ore senza app li imposta Family Link.</string>
 </resources>

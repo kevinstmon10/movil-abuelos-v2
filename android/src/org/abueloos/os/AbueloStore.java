@@ -277,6 +277,27 @@ public final class AbueloStore {
         prefs(c).edit().putString("kid_" + which + "_from", fromHm).putString("kid_" + which + "_to", toHm).commit();
     }
 
+    /** Modo noche: "off" (default), "on" or "auto" (between darkFrom and darkTo). */
+    public static String darkMode(Context c) {
+        return prefs(c).getString("dark_mode", "off");
+    }
+
+    public static void setDarkMode(Context c, String mode) {
+        prefs(c).edit().putString("dark_mode", mode).commit();
+    }
+
+    public static String darkFrom(Context c) {
+        return prefs(c).getString("dark_from", "20:00");
+    }
+
+    public static String darkTo(Context c) {
+        return prefs(c).getString("dark_to", "07:00");
+    }
+
+    public static void setDarkHours(Context c, String fromHm, String toHm) {
+        prefs(c).edit().putString("dark_from", fromHm).putString("dark_to", toHm).commit();
+    }
+
     /** Packages kid mode suspended, so it lifts exactly those and never one the family paused. */
     public static java.util.Set<String> kidSuspended(Context c) {
         return new java.util.HashSet<>(prefs(c).getStringSet("kid_suspended", java.util.Collections.emptySet()));

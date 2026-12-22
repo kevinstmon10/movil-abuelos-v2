@@ -10,6 +10,12 @@ import static org.abueloos.os.Lines.*;
 
 /** Only the two call actions are available above a lock screen. */
 public final class RingScreen extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private boolean sample,accepted;
     private Ringtone tone;
     private String id;

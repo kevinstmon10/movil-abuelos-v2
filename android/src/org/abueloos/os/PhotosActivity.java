@@ -55,6 +55,12 @@ import java.util.concurrent.Executors;
  * never starts or swallows a tap during a call, and it ends on unplugging and at night.
  */
 public final class PhotosActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     public static final String EXTRA_SLIDESHOW = "slideshow";
 
     /** Prefix of the photos taken with this phone's camera (the older builds used the second one). */

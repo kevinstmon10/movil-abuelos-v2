@@ -319,7 +319,7 @@ public final class Ui {
     public static Drawable keyDrawable(Context c, int faceColor, int edgeColor, float edgeDp, int lipColor,
                                        float radiusDp, boolean pressed, boolean dashedNoLip) {
         GradientDrawable face = new GradientDrawable();
-        face.setColor(faceColor);
+        face.setColor(pressed && !dashedNoLip ? pressedFace(faceColor) : faceColor);
         face.setCornerRadius(dp(c, Math.max(0f, radiusDp - 1.5f)));
         if (dashedNoLip) {
             face.setStroke(dp(c, edgeDp), edgeColor, dp(c, 10), dp(c, 6));
@@ -336,6 +336,17 @@ public final class Ui {
         layers.setLayerInset(0, 0, 0, 0, pressed ? travel : 0);
         layers.setLayerInset(1, 0, 0, 0, dp(c, LIP_DP));
         return layers;
+    }
+
+    /** Pressed: the face darkens 18 % (a dark face lightens instead, so the press still shows). */
+    static int pressedFace(int color) {
+        boolean dark = android.graphics.Color.luminance(color) < DARK_LUMINANCE;
+        int target = dark ? 0xFFFFFFFF : 0xFF000000;
+        float k = dark ? 0.14f : 0.18f;
+        return android.graphics.Color.rgb(
+                Math.round(android.graphics.Color.red(color) * (1 - k) + android.graphics.Color.red(target) * k),
+                Math.round(android.graphics.Color.green(color) * (1 - k) + android.graphics.Color.green(target) * k),
+                Math.round(android.graphics.Color.blue(color) * (1 - k) + android.graphics.Color.blue(target) * k));
     }
 
     /** How far a pressed key is drawn lower (px). */

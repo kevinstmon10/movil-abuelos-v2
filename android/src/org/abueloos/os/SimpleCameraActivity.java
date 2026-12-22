@@ -74,6 +74,12 @@ import java.util.concurrent.RejectedExecutionException;
  * the whole camera lifecycle, and the screen group owns only this file for them.
  */
 public final class SimpleCameraActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     public static final String EXTRA_MODE = "mode";
     public static final String MODE_LUPA = "lupa";
 

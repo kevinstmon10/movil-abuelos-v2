@@ -16,10 +16,10 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 
 /**
- * The home band (§5.5), on night: the big clock with the battery (icon + number, nothing else)
+ * The home band (§5.5), a white card (Mosaico): the big clock with the battery (icon + number, nothing else)
  * under it on the left; the weekday, the date and the part of the day on the right. Tapping the
- * left says the time and the date. Holding the right column 4 s asks HomeActivity for the family
- * panel (HomeActivity refuses during a call). The battery is never spoken from here.
+ * left says the time and the date. Holding the right column 4 s (the card fills with green as it
+ * counts) asks HomeActivity for the family panel (HomeActivity refuses during a call). The battery is never spoken from here.
  */
 final class Header {
     private static final int PAD_SIDE_DP = 12;
@@ -54,7 +54,11 @@ final class Header {
         view = new LinearLayout(c);
         view.setOrientation(LinearLayout.HORIZONTAL);
         view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setBackground(Ui.rounded(c, R.color.night, Ui.RADIUS_KEY_DP));
+        // The card and, over it, the family-hold fill that grows left to right while held.
+        holdFill = new android.graphics.drawable.ClipDrawable(Ui.rounded(c, R.color.hold_fill, Ui.RADIUS_KEY_DP),
+                Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
+        view.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+                Ui.rounded(c, R.color.surface, Ui.RADIUS_KEY_DP), holdFill}));
         int side = Ui.dp(c, PAD_SIDE_DP);
         int vert = Ui.dp(c, PAD_VERT_DP);
         view.setPadding(side, vert, side, vert);
@@ -62,7 +66,7 @@ final class Header {
         left = new LinearLayout(c);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        clock = Ui.text(c, "", Ui.Type.CLOCK, R.color.on_night);
+        clock = Ui.text(c, "", Ui.Type.CLOCK, R.color.ink);
         if (Ui.isCompact(c)) fixed(clock, CLOCK_COMPACT_SP);
         clock.setMaxLines(1);
         clock.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -77,7 +81,7 @@ final class Header {
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(c, BATTERY_ICON_DP), Ui.dp(c, BATTERY_ICON_DP));
         ilp.setMarginEnd(Ui.dp(c, 6));
         batteryRow.addView(batteryIcon, ilp);
-        batteryText = fixed(Ui.text(c, "", Ui.Type.CAPTION, R.color.night_ok), LINE_SP);
+        batteryText = fixed(Ui.text(c, "", Ui.Type.CAPTION, R.color.battery_ink), LINE_SP);
         batteryText.setMaxLines(1);
         batteryText.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         batteryRow.addView(batteryText);
@@ -91,10 +95,10 @@ final class Header {
         LinearLayout right = new LinearLayout(c);
         right.setOrientation(LinearLayout.VERTICAL);
         right.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        weekday = fixed(Ui.text(c, "", Ui.Type.TITLE, R.color.night_accent), WEEKDAY_SP);
+        weekday = fixed(Ui.text(c, "", Ui.Type.TITLE, R.color.ink), WEEKDAY_SP);
         weekday.setMaxLines(1);
-        date = shrinking(Ui.text(c, "", Ui.Type.CAPTION, R.color.night_accent));
-        dayPart = shrinking(Ui.text(c, "", Ui.Type.CAPTION, R.color.night_accent));
+        date = shrinking(Ui.text(c, "", Ui.Type.CAPTION, R.color.ink_soft));
+        dayPart = shrinking(Ui.text(c, "", Ui.Type.CAPTION, R.color.day_part_ink));
         for (TextView t : new TextView[]{weekday, date, dayPart}) {
             t.setGravity(Gravity.END);
             right.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
@@ -105,14 +109,44 @@ final class Header {
             int action = e.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
                 onHiddenFamilyHoldStart.run();
+                holdStartedAt = android.os.SystemClock.uptimeMillis();
+                view.removeCallbacks(fillTick);
+                view.post(fillTick);
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 onHiddenFamilyHoldCancel.run();
+                resetHold();
             }
             return true;
         });
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
         rlp.setMarginStart(Ui.dp(c, COLUMN_GAP_DP));
         view.addView(right, rlp);
+    }
+
+    /** How long the family holds the right column to open FAMILIA. */
+    static final long FAMILY_HOLD_MS = 4000L;
+    private static final long FILL_FRAME_MS = 40L;
+
+    private final android.graphics.drawable.ClipDrawable holdFill;
+    private long holdStartedAt;
+
+    /**
+     * Steps the fill by the clock, not an animator: the phone runs animations at half scale (or
+     * off), and the card must be exactly full when FAMILIA opens.
+     */
+    private final Runnable fillTick = new Runnable() {
+        @Override
+        public void run() {
+            long held = android.os.SystemClock.uptimeMillis() - holdStartedAt;
+            holdFill.setLevel((int) Math.min(10_000L, held * 10_000L / FAMILY_HOLD_MS));
+            if (held < FAMILY_HOLD_MS) view.postDelayed(this, FILL_FRAME_MS);
+        }
+    };
+
+    /** Empties the fill (finger lifted, or the screen left). */
+    void resetHold() {
+        view.removeCallbacks(fillTick);
+        holdFill.setLevel(0);
     }
 
     /** The band's total height: 120 | 108 dp. */
@@ -147,14 +181,14 @@ final class Header {
         left.setContentDescription(spokenNow(now));
     }
 
-    /** Icon + number only (D25): no «Cargando», no word. At 20 % or less, not charging, both turn battery_low_on_night. */
+    /** Icon + number only (D25): no «Cargando», no word. At 20 % or less, not charging, both turn battery_low_ink (red). */
     void refreshBattery(Intent status) {
         Intent s = status != null ? status : StatusCenter.stickyBattery(c);
         int pct = StatusCenter.batteryPercent(s);
         if (pct < 0) return;
         boolean charging = StatusCenter.isCharging(s);
         boolean low = pct <= StatusCenter.BATTERY_LOW && !charging;
-        int color = low ? R.color.battery_low_on_night : R.color.night_ok;
+        int color = low ? R.color.battery_low_ink : R.color.battery_ink;
         batteryIcon.setImageDrawable(Ui.icon(c, TitleBar.batteryIconRes(pct, charging), color, BATTERY_ICON_DP));
         batteryText.setText(c.getString(R.string.kit_battery_pct, pct));
         batteryText.setTextColor(c.getColor(color));

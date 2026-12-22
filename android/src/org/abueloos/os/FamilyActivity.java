@@ -50,6 +50,12 @@ import java.util.List;
  * tests, the remote-control section and every installed app. Leaving it re-protects the phone.
  */
 public class FamilyActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private static final String TAG = "AbueloFamilyAdmin";
     private static final String STATE_UNLOCKED = "family_unlocked";
     private static final int DIALER_ROLE_REQUEST = 101;
@@ -795,6 +801,7 @@ public class FamilyActivity extends Activity {
     private void addFunctions(LinearLayout parent) {
         parent.addView(FamilyPanelViews.sectionHeader(this, getString(R.string.family_section_functions)));
         KidPanel.add(this, parent, this::renderPanel);
+        Dark.addPanel(this, parent, this::renderPanel);
 
         LinearLayout col = addGroup(parent, R.string.family_group_home, R.string.family_group_home_hint);
         addButton(col, getString(R.string.family_order_open), () -> HomeOrderPanel.show(this));

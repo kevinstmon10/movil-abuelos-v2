@@ -39,6 +39,12 @@ import java.util.concurrent.atomic.AtomicInteger;
  * (singleTask): every link or tile tap arrives in onNewIntent and starts clean.
  */
 public final class InternetActivity extends Activity implements WebShield.Host {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     /** DEV_LOCAL build only: text fed to the same path as speech (tests without a microphone). */
     static final String EXTRA_DEV_TEXT = "web_text";
     /** DEV_LOCAL build only: «now» or «after» shows that call card (FitCheck without a real call). */

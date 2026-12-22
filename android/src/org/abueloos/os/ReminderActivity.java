@@ -45,6 +45,12 @@ import java.util.Locale;
  * doctor quiet zone; nothing at all during a call (the screen waits and shows afterwards).
  */
 public final class ReminderActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     public static final String EXTRA_POST_CALL = "post_call";
     public static final String EXTRA_LOUD_ALARM = "loud_alarm";
     /** The family menu's sample screens: never saved, armed or sent. */

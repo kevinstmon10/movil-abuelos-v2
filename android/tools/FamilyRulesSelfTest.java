@@ -89,6 +89,10 @@ public final class FamilyRulesSelfTest {
         check("school 10:00 inside", FamilyRules.inWindow(600, 480, 840));
         check("school 14:00 outside", !FamilyRules.inWindow(840, 480, 840));
         check("equal ends never", !FamilyRules.inWindow(600, 600, 600));
+        check("dark on", FamilyRules.darkNow("on", 720, bedFrom, bedTo));
+        check("dark off", !FamilyRules.darkNow("off", 23 * 60, bedFrom, bedTo));
+        check("dark auto night", FamilyRules.darkNow("auto", 23 * 60, bedFrom, bedTo));
+        check("dark auto day", !FamilyRules.darkNow("auto", 720, bedFrom, bedTo));
         int R = FamilyRules.EVENT_RESUMED, P = FamilyRules.EVENT_PAUSED, OFF = FamilyRules.EVENT_SCREEN_OFF;
         java.util.Map<String, Long> m = FamilyRules.foregroundMs(
                 new long[]{0, 100, 100, 250, 300, 400},

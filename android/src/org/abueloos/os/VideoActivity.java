@@ -15,6 +15,12 @@ import org.json.JSONObject;
 
 /** A single foreground call. No exported entry, room link, saved media or incoming auto-answer. */
 public final class VideoActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private static final String ORIGIN = "https://family-video.invalid";
     private WebView web;
     private PermissionRequest pending;

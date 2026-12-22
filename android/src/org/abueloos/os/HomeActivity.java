@@ -38,15 +38,20 @@ import java.util.Map;
 
 /**
  * Inicio (§6.1-§6.3): a fixed frame that never scrolls and never moves.
- * Page 1: the night band, the status slot (the faces 1 2 3, or a call, a notice or the family's
- * maintenance card, all with the faces' height) and a 3 x 2 grid of tiles. With more than 6 tiles,
+ * Page 1: the clock card, the status slot (the faces 1 2 3, or a call, a notice or the family's
+ * maintenance card, all with the faces' height) and the Mosaico grid of 6 tiles (one wide, one tall, four small). With more than 6 tiles,
  * cell 6 is MÁS COSAS and opens page 2: the title bar, the same grid and VOLVER AL INICIO.
  * Every tile on both pages goes through launchTile (the 900 ms debounce and the bank block).
  */
 public class HomeActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     static final String EXTRA_SPLASH = "abuelo_splash";
     private static final String TAG = "AbueloOS";
-    private static final long FAMILY_HOLD_MS = 4000L;
     private static final long LIVE_SYNC_MS = 10_000L;
     private static final long PAGE2_IDLE_MS = 60_000L;
     private static final long RADIO_HINT_EVERY_MS = 10 * 60_000L;
@@ -109,6 +114,11 @@ public class HomeActivity extends Activity {
             }
             if (Intent.ACTION_TIME_TICK.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action)
                     || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+                // Modo noche by the hours: the colours come from the context, so the screen is rebuilt.
+                if (Dark.shown(HomeActivity.this) != Dark.on(HomeActivity.this)) {
+                    recreate();
+                    return;
+                }
                 if (header != null) header.refreshClock();
             }
             // Redraw the grid only when the family changed something she sees, so the tiles never
@@ -148,6 +158,11 @@ public class HomeActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // Back from FAMILIA after the family changed the Modo noche.
+        if (Dark.shown(this) != Dark.on(this)) {
+            recreate();
+            return;
+        }
         handler.postDelayed(listenVideo, 1200L);
         syncKioskLockState();
         handler.postDelayed(ensureLocked, 450L);
@@ -203,6 +218,7 @@ public class HomeActivity extends Activity {
         } catch (RuntimeException ignored) {}
         AbueloInCallService.removeListener(refreshFromCall);
         handler.removeCallbacks(openFamily);
+        if (header != null) header.resetHold();
         handler.removeCallbacks(ensureLocked);
         handler.removeCallbacks(liveSyncTick);
         handler.removeCallbacks(backToFirstPage);
@@ -333,44 +349,69 @@ public class HomeActivity extends Activity {
         return lp;
     }
 
-    /** Always 3 rows x 2: a missing cell is a blank Space, so tiles never resize. */
+    /**
+     * Featured: 2 rows x 2. Otherwise Mosaico, still 6 cells: cell 1 spans both columns, cell 2 is
+     * tall on the left beside cells 3 and 4, then cells 5 and 6. A missing cell is a blank Space,
+     * so tiles never resize.
+     */
     private void fillGrid(LinearLayout grid, List<String> keys, Map<String, Tile> tiles, boolean radioOnSecondPage) {
         int gap = Ui.gapPx(this);
-        boolean radioOn = RadioActivity.isOn();
-        int rows = featured && page==0 ? 2 : Tile.PAGE_CELLS / Tile.COLUMNS;
-        for (int r = 0; r < rows; r++) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-            if (r > 0) rlp.topMargin = gap;
-            grid.addView(row, rlp);
-            for (int col = 0; col < Tile.COLUMNS; col++) {
-                int i = r * Tile.COLUMNS + col;
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-                if (col > 0) lp.setMarginStart(gap);
-                if (i >= keys.size()) {
-                    row.addView(new Space(this), lp);
-                    continue;
-                }
-                String key = keys.get(i);
-                if("video".equals(key)){
-                    TextView video=Lines.button(this,AppText.get(R.string.see_family),0xff16506a,()->{if(takeLaunchSlot())Lines.open(this);});
-                    video.setCompoundDrawables(null,Ui.icon(this,R.drawable.ic_family_restroom,R.color.on_action,38),null,null);
-                    video.setContentDescription(AppText.get(R.string.family_video_calls));
-                    video.setAutoSizeTextTypeUniformWithConfiguration(16,24,1,1);
-                    row.addView(video,lp);continue;
-                }
-                Tile tile = Tile.KEY_MORE.equals(key) ? Tile.more() : tiles.get(key);
-                if (tile == null) {
-                    row.addView(new Space(this), lp);
-                    continue;
-                }
-                // SUENA on the tile that holds RADIO: RADIO itself, or MÁS COSAS when RADIO is on page 2 (D11).
-                boolean chip = radioOn && ("radio".equals(key) || (Tile.KEY_MORE.equals(key) && radioOnSecondPage));
-                row.addView(new TileView(this, tile, chip ? getString(R.string.home_chip_playing) : null,
-                        () -> launchTile(tile)), lp);
+        if (featured && page == 0) {
+            for (int r = 0; r < 2; r++) {
+                grid.addView(pair(cell(keys, r * 2, tiles, radioOnSecondPage, false),
+                        cell(keys, r * 2 + 1, tiles, radioOnSecondPage, false), gap), rowLp(1f, r > 0, gap));
             }
+            return;
         }
+        grid.addView(cell(keys, 0, tiles, radioOnSecondPage, true), rowLp(WIDE_ROW_WEIGHT, false, gap));
+
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.addView(cell(keys, 2, tiles, radioOnSecondPage, false), rowLp(1f, false, gap));
+        right.addView(cell(keys, 3, tiles, radioOnSecondPage, false), rowLp(1f, true, gap));
+        grid.addView(pair(cell(keys, 1, tiles, radioOnSecondPage, false), right, gap), rowLp(2f, true, gap));
+
+        grid.addView(pair(cell(keys, 4, tiles, radioOnSecondPage, false),
+                cell(keys, 5, tiles, radioOnSecondPage, false), gap), rowLp(1f, true, gap));
+    }
+
+    /** The wide first row is shorter than a row of two (Mosaico). */
+    private static final float WIDE_ROW_WEIGHT = 0.75f;
+
+    private static LinearLayout.LayoutParams rowLp(float weight, boolean gapAbove, int gap) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, weight);
+        if (gapAbove) lp.topMargin = gap;
+        return lp;
+    }
+
+    /** Two equal columns side by side. */
+    private LinearLayout pair(View left, View right, int gap) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        lp.setMarginStart(gap);
+        row.addView(right, lp);
+        return row;
+    }
+
+    /** The view for cell i: a tile, the family video key, or a blank Space. */
+    private View cell(List<String> keys, int i, Map<String, Tile> tiles, boolean radioOnSecondPage, boolean wide) {
+        if (i >= keys.size()) return new Space(this);
+        String key = keys.get(i);
+        if("video".equals(key)){
+            TextView video=Lines.button(this,AppText.get(R.string.see_family),0xff16506a,()->{if(takeLaunchSlot())Lines.open(this);});
+            video.setCompoundDrawables(null,Ui.icon(this,R.drawable.ic_family_restroom,R.color.on_action,38),null,null);
+            video.setContentDescription(AppText.get(R.string.family_video_calls));
+            video.setAutoSizeTextTypeUniformWithConfiguration(16,24,1,1);
+            return video;
+        }
+        Tile tile = Tile.KEY_MORE.equals(key) ? Tile.more() : tiles.get(key);
+        if (tile == null) return new Space(this);
+        // SUENA on the tile that holds RADIO: RADIO itself, or MÁS COSAS when RADIO is on page 2 (D11).
+        boolean chip = RadioActivity.isOn() && ("radio".equals(key) || (Tile.KEY_MORE.equals(key) && radioOnSecondPage));
+        return new TileView(this, tile, chip ? getString(R.string.home_chip_playing) : null, wide,
+                () -> launchTile(tile));
     }
 
     private Map<String, Tile> tiles() {
@@ -702,7 +743,7 @@ public class HomeActivity extends Activity {
             Key ask = Ui.key(this, Key.Kind.NEUTRAL, Key.Size.SECONDARY_2LINE, R.drawable.ic_family_restroom,
                     getString(R.string.home_no_faces_1), getString(R.string.home_no_faces_2),
                     () -> VoiceSpeaker.speak(this, getString(R.string.home_no_faces_spoken)));
-            return ask;
+            return ask.soft();
         }
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -962,10 +1003,13 @@ public class HomeActivity extends Activity {
     private void bindKey(View v, int faceRes, int edgeRes, int lipRes, Runnable onTap) {
         int face = getColor(faceRes);
         int edge = getColor(edgeRes);
-        int lip = getColor(lipRes);
+        // Mosaico: white keys have no ink edge, only the tiles' soft lip; coloured cards keep theirs.
+        boolean plain = faceRes == R.color.surface;
+        int lip = getColor(plain ? R.color.tile_lip : lipRes);
+        float edgeDp = plain ? 0f : Ui.EDGE_DP;
         Ui.bindPress(v,
-                Ui.keyDrawable(this, face, edge, Ui.EDGE_DP, lip, Ui.RADIUS_KEY_DP, false, false),
-                Ui.keyDrawable(this, face, edge, Ui.EDGE_DP, lip, Ui.RADIUS_KEY_DP, true, false),
+                Ui.keyDrawable(this, face, edge, edgeDp, lip, Ui.RADIUS_KEY_DP, false, false),
+                Ui.keyDrawable(this, face, edge, edgeDp, lip, Ui.RADIUS_KEY_DP, true, false),
                 0f, onTap);
     }
 
@@ -1017,7 +1061,7 @@ public class HomeActivity extends Activity {
     /** The hold on the band's right column; the panel never opens during a call. */
     private void onFamilyHoldStart() {
         handler.removeCallbacks(openFamily);
-        handler.postDelayed(openFamily, FAMILY_HOLD_MS);
+        handler.postDelayed(openFamily, Header.FAMILY_HOLD_MS);
     }
 
     private void openFamily() {

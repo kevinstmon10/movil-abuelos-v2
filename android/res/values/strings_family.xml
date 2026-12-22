@@ -185,4 +185,9 @@
     <string name="family_kid_bed">Hora de dormir: %1$s a %2$s</string>
     <string name="family_kid_school">Colegio (lunes a viernes): %1$s a %2$s</string>
     <string name="family_kid_change_hours">Cambiar las horas (primero el inicio, luego el final)</string>
+    <string name="family_group_dark">Pantalla oscura</string>
+    <string name="family_group_dark_hint">Fondo negro y letras claras: cansa menos la vista de noche.</string>
+    <string name="family_dark_always">Siempre oscura</string>
+    <string name="family_dark_auto">Oscura por la noche, de %1$s a %2$s</string>
+    <string name="family_kid_family_link">Este móvil no tiene la protección completa de EasyOS. El tiempo por app y las horas sin apps los pone Family Link.</string>
 </resources>

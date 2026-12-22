@@ -163,9 +163,12 @@ final class Tile {
             list.add(new Tile("radio", R.string.tile_radio, R.drawable.nb_tile_radio, RadioActivity.class));
         }
         list.add(new Tile("camera", R.string.tile_camera, R.drawable.nb_tile_camera, SimpleCameraActivity.class));
-        Intent lupa = new Intent(c, SimpleCameraActivity.class)
-                .putExtra(SimpleCameraActivity.EXTRA_MODE, SimpleCameraActivity.MODE_LUPA);
-        list.add(new Tile("lupa", R.string.home_tile_lupa, null, R.drawable.nb_tile_lupa, "", null, lupa, false));
+        // LUPA (the reading magnifier) is for older eyes: kid mode leaves it out.
+        if (!kid) {
+            Intent lupa = new Intent(c, SimpleCameraActivity.class)
+                    .putExtra(SimpleCameraActivity.EXTRA_MODE, SimpleCameraActivity.MODE_LUPA);
+            list.add(new Tile("lupa", R.string.home_tile_lupa, null, R.drawable.nb_tile_lupa, "", null, lupa, false));
+        }
         if (!kid && AbueloStore.isTileEnabled(c, "bank", false)) {
             list.add(new Tile("bank", R.string.tile_bank, R.drawable.nb_tile_bank, null,
                     "es.lacaixa.mobile.android.newwapicon",

@@ -27,7 +27,7 @@ final class KidMode {
     private static final String TAG = "EasyKid";
     /** Home keys that work in quiet hours: calling, the camera, and paging. */
     private static final Set<String> ALWAYS_OPEN = new HashSet<>(Arrays.asList(
-            "phone", "camera", "lupa", "callhome", Tile.KEY_MORE));
+            "phone", "camera", "callhome", Tile.KEY_MORE));
     /** Never suspended, whatever the home screen holds. */
     private static final Set<String> NEVER_SUSPEND = new HashSet<>(Arrays.asList(
             "org.abueloos.os", "com.android.settings", "com.android.vending", "com.android.phone",
@@ -41,6 +41,14 @@ final class KidMode {
         return AbueloStore.kidMode(c);
     }
 
+    /**
+     * EasyOS sets the hours and the minutes per app only as Device Owner. Without it (installed
+     * with SIN_DUENO=1 beside Family Link) Family Link sets them, and EasyOS blocks nothing.
+     */
+    static boolean controlsTime(Context c) {
+        return on(c) && AbueloDeviceAdminReceiver.isDeviceOwner(c);
+    }
+
     /** The senior text, or the kid one in kid mode. */
     static String text(Context c, int seniorRes, int kidRes) {
         return c.getString(on(c) ? kidRes : seniorRes);
@@ -48,7 +56,7 @@ final class KidMode {
 
     /** "bed", "school" or null: the quiet window active now. */
     static String quietWindowNow(Context c) {
-        if (!on(c)) return null;
+        if (!controlsTime(c)) return null;
         Calendar now = Calendar.getInstance();
         int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         int day = now.get(Calendar.DAY_OF_WEEK);
@@ -68,7 +76,7 @@ final class KidMode {
         if (window != null && !ALWAYS_OPEN.contains(tile.key)) {
             return c.getString("bed".equals(window) ? R.string.kid_blocked_bed : R.string.kid_blocked_school);
         }
-        if (tile.isExternalApp()) {
+        if (tile.isExternalApp() && controlsTime(c)) {
             String pkg = tile.externalPackages[0];
             int limit = AbueloStore.appLimitMinutes(c, pkg);
             if (limit > 0 && FamilyRules.limitReached(usedTodayMs(c).getOrDefault(pkg, 0L), limit)) {

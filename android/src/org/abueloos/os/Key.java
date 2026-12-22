@@ -347,8 +347,21 @@ public final class Key extends LinearLayout {
                 break;
         }
         boolean selected = isSelected();
+        if (soft && kind == Kind.NEUTRAL && !selected) {
+            return Ui.keyDrawable(c, c.getColor(face), c.getColor(face), 0f, c.getColor(R.color.tile_lip),
+                    Ui.RADIUS_KEY_DP, pressed, false);
+        }
         return Ui.keyDrawable(c, c.getColor(face), c.getColor(selected ? R.color.selected_edge : edge),
                 selected ? Ui.SELECTED_EDGE_DP : Ui.EDGE_DP, c.getColor(lip), Ui.RADIUS_KEY_DP, pressed, false);
+    }
+
+    /** Mosaico home: a NEUTRAL key with no ink edge, on the tiles' soft lip. */
+    private boolean soft;
+
+    Key soft() {
+        soft = true;
+        refreshLook();
+        return this;
     }
 
     @Override

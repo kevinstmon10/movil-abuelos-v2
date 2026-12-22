@@ -105,6 +105,12 @@ de la hora), **sin la app de la familia y sin nube**. Probado en un Samsung Gala
 - Tiempo al día por app (15 min a 2 h): al acabarse, la app se pausa hasta mañana. Necesita el permiso de uso
   (lo da `provision_phone.sh`, o FAMILIA › «Dar permiso para medir el tiempo»).
 - Horas sin apps: dormir (todos los días) y colegio (lunes a viernes). En ellas solo funcionan llamar y la cámara.
+- ⚠️ **No uses cuentas infantiles de Family Link con EasyOS (no se recomienda).** El modo niño puede causar conflictos
+  con ellas: Family Link necesita ser «administrador del perfil» y Android no lo deja mientras EasyOS es el
+  propietario del móvil, así que la supervisión se queda para siempre en «Configurando supervisión». El modo niño de
+  EasyOS ya pone el tiempo por app, las horas de dormir y de colegio y las llamadas solo con contactos.
+  Si aun así necesitas Family Link, existe `SIN_DUENO=1 bash scripts/provision_phone.sh` (EasyOS solo como inicio y
+  teléfono, sin quiosco, instalado antes de añadir la cuenta del niño), pero no está probado con Family Link.
 
 **Sin nube**: sin la nube configurada, FAMILIA no enseña perfiles, vínculo ni órdenes a distancia. El código de la
 nube sigue ahí: si algún día la conectas ([Conectar la nube](#conectar-la-nube)), vuelve a aparecer.

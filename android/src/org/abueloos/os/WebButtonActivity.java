@@ -26,6 +26,12 @@ import java.util.Locale;
  * with PROBAR OTRA VEZ instead of the browser's error page.
  */
 public class WebButtonActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     static final String EXTRA_URL = "web_url";
     static final String EXTRA_TITLE = "web_title";
     private static final int TEXT_ZOOM_PERCENT = 150;

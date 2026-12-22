@@ -36,6 +36,12 @@ import java.util.Locale;
  * card; the family's secret word itself is never printed.
  */
 public final class InCallActivity extends Activity {
+    /** Modo noche: this screen loads the night colours when Dark says so. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(Dark.wrap(base));
+    }
+
     private enum Phase { RINGING, ANSWERING, DIALING, ACTIVE, HOLDING, ENDED }
 
     private static final float STATUS_SP = 26f;
