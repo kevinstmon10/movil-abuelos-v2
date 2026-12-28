@@ -96,7 +96,8 @@ de la hora), **sin la app de la familia y sin nube**. Probado en un Samsung Gala
 - La hora y la zona horaria son siempre automáticas, y el reloj siempre es de 24 horas. Si alguien lo cambia, EasyOS lo repone.
 
 **Bluetooth**
-- Botón BLUETOOTH: enciende el Bluetooth, busca audífonos y bocinas y los conecta con un toque. Se puede ocultar en FAMILIA.
+- Botón BLUETOOTH: enciende el Bluetooth, busca audífonos y bocinas y los conecta con un toque. El conectado sale
+  arriba en una tarjeta verde grande; los demás, debajo en una lista que se desliza. Se puede ocultar en FAMILIA.
 - Si un aparato ya guardado no se conecta, hay que apagarlo y encenderlo: Android no deja conectarlo desde otra app.
 - Con audífonos o bocina conectados, el volumen se puede bajar siempre y EasyOS no lo sube al nivel de la familia.
 

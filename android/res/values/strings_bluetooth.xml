@@ -20,6 +20,7 @@
     <string name="bt_state_wait">Conectando…</string>
     <string name="bt_state_saved">Guardado</string>
     <string name="bt_state_new">Nuevo</string>
+    <string name="bt_others">Otros aparatos</string>
     <string name="family_toggle_bluetooth">Botón BLUETOOTH en inicio</string>
     <string name="family_open_bluetooth">Abrir el Bluetooth de Android (olvidar aparatos)</string>
 </resources>

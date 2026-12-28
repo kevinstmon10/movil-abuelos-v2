@@ -18,11 +18,13 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Space;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -31,7 +33,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * «BLUETOOTH»: headphones and speakers as big cards, 4 per page. Opening it switches Bluetooth on
+ * «BLUETOOTH»: headphones and speakers in a list that scrolls, the connected one
+ * first in a big green card. Opening it switches Bluetooth on
  * and searches; a tap on a new one pairs it. Android lets only its own Settings connect a paired
  * device, so for those this screen restarts Bluetooth (Android then reconnects the last one) and
  * says to switch the device off and on, which makes it connect by itself.
@@ -44,7 +47,6 @@ public final class BluetoothActivity extends Activity {
         super.attachBaseContext(Dark.wrap(base));
     }
 
-    private static final int PAGE_SIZE = 4;
     private static final int REQUEST = 1;
     /** Headphones that have not connected this long after pairing need switching off and on. */
     private static final long CONNECT_WAIT_MS = 12_000L;
@@ -60,11 +62,10 @@ public final class BluetoothActivity extends Activity {
     private boolean restarting = false;
     private boolean asked = false;
     private BluetoothDevice waiting;
-    private int page = 0;
 
     private TextView status;
     private LinearLayout cards;
-    private PagerBar pager;
+    private ScrollView scroll;
     private Key search;
 
     private final Runnable gaveUp = () -> {
@@ -116,14 +117,15 @@ public final class BluetoothActivity extends Activity {
         cards.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
         clp.topMargin = gap;
-        content.addView(cards, clp);
-        pager = new PagerBar(this, false, index -> {
-            page = index;
-            fill();
-            GuardedRoot.lock(this, Ui.LOCK_AFTER_REBUILD_MS);
-        });
-        content.addView(pager, row(PagerBar.heightPx(this, false), gap));
-        search = Ui.key(this, Key.Kind.GO, Key.Size.SECONDARY, R.drawable.ic_search,
+        scroll = new ScrollView(this);
+        scroll.setScrollbarFadingEnabled(false); // always in sight: it says there is more below
+        scroll.setScrollBarSize(Ui.dp(this, 8));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            scroll.setVerticalScrollbarThumbDrawable(Ui.rounded(this, R.color.ink_soft, 4)); // Android's is too pale
+        }
+        scroll.addView(cards);
+        content.addView(scroll, clp);
+        search = Ui.key(this, Key.Kind.NEUTRAL, Key.Size.SECONDARY, R.drawable.ic_search,
                 getString(R.string.bt_search), null, this::startSearch);
         content.addView(search, row(Key.Size.SECONDARY.heightPx(this), gap));
         content.addView(Ui.buildHomeButton(this), row(LinearLayout.LayoutParams.WRAP_CONTENT, gap));
@@ -274,7 +276,10 @@ public final class BluetoothActivity extends Activity {
                     handler.removeCallbacks(gaveUp);
                     waiting = null;
                     say(getString(R.string.bt_connected_spoken, name(d)));
+                    scroll.scrollTo(0, 0); // its green card is the first one
                 }
+                // The cards moved under her finger.
+                GuardedRoot.lock(this, Ui.LOCK_AFTER_REBUILD_MS);
         }
         fill();
     }
@@ -341,26 +346,72 @@ public final class BluetoothActivity extends Activity {
             if (adapter.isDiscovering()) search.setUnavailable(getString(R.string.bt_searching));
             else search.setAvailable();
         }
-        int pages = Math.max(1, (list.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        page = Math.min(page, pages - 1);
         cards.removeAllViews();
-        for (int slot = 0; slot < PAGE_SIZE; slot++) {
-            int i = page * PAGE_SIZE + slot;
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
-            if (slot > 0) lp.topMargin = Ui.gapPx(this);
-            cards.addView(i < list.size() ? card(list.get(i)) : new Space(this), lp);
+        for (BluetoothDevice d : list) if (connected(d)) addCard(connectedCard(d));
+        boolean anyOn = cards.getChildCount() > 0;
+        boolean titled = false;
+        for (BluetoothDevice d : list) {
+            if (connected(d)) continue;
+            if (anyOn && !titled) addCard(Ui.text(this, getString(R.string.bt_others), Ui.Type.CAPTION, R.color.ink_soft));
+            titled = true;
+            addCard(card(d));
         }
-        pager.setVisibility(pages > 1 ? View.VISIBLE : View.INVISIBLE);
-        pager.setPage(page, pages);
     }
 
-    private View card(BluetoothDevice d) {
-        boolean on = connected(d);
-        int state = on ? R.string.bt_state_on : d.equals(waiting) ? R.string.bt_state_wait
+    private void addCard(View v) {
+        cards.addView(v, row(LinearLayout.LayoutParams.WRAP_CONTENT, cards.getChildCount() == 0 ? 0 : Ui.gapPx(this)));
+    }
+
+    private Key card(BluetoothDevice d) {
+        int state = d.equals(waiting) ? R.string.bt_state_wait
                 : d.getBondState() == BluetoothDevice.BOND_BONDED ? R.string.bt_state_saved : R.string.bt_state_new;
-        Key k = Ui.key(this, on ? Key.Kind.GO : Key.Kind.NEUTRAL, Key.Size.SECONDARY_2LINE,
-                on ? R.drawable.ic_check : R.drawable.ic_volume_up, name(d), getString(state), () -> tap(d));
+        Key k = Ui.key(this, Key.Kind.NEUTRAL, Key.Size.SECONDARY_2LINE, icon(d), name(d), getString(state), () -> tap(d));
         k.setLabelSize(26f, 18f);
-        return k;
+        return k.soft();
+    }
+
+    /** The one in use: a big green card with its icon, its name and a white «✓ CONECTADO». */
+    private View connectedCard(BluetoothDevice d) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = Ui.dp(this, 14);
+        card.setPadding(pad, pad, pad, pad + Ui.dp(this, Ui.LIP_DP));
+        ImageView icon = new ImageView(this);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        icon.setImageDrawable(Ui.icon(this, icon(d), R.color.on_action, 64));
+        card.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+
+        TextView name = Ui.autoText(this, name(d), Ui.Type.LABEL, R.color.on_action, 1);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setGravity(Gravity.CENTER);
+        card.addView(name, row(LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 4)));
+
+        String on = getString(R.string.bt_state_on);
+        TextView pill = Ui.text(this, on.toUpperCase(Language.locale()), Ui.Type.CAPTION, R.color.action_go);
+        pill.setTypeface(Ui.font(this, Ui.WEIGHT_HEAVY));
+        pill.setCompoundDrawables(Ui.icon(this, R.drawable.ic_check, R.color.action_go, 28), null, null, null);
+        pill.setCompoundDrawablePadding(Ui.dp(this, 6));
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(pad, Ui.dp(this, 4), pad, Ui.dp(this, 4));
+        pill.setBackground(Ui.rounded(this, R.color.on_action, Ui.RADIUS_PILL_DP));
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        plp.topMargin = Ui.dp(this, 8);
+        card.addView(pill, plp);
+
+        Ui.setDescription(card, name(d) + ", " + on);
+        int face = getColor(R.color.action_go);
+        int lip = getColor(R.color.action_go_lip);
+        Ui.bindPress(card, Ui.keyDrawable(this, face, face, 0f, lip, Ui.RADIUS_KEY_DP, false, false),
+                Ui.keyDrawable(this, face, face, 0f, lip, Ui.RADIUS_KEY_DP, true, false), 0f, () -> tap(d));
+        return card;
+    }
+
+    private static int icon(BluetoothDevice d) {
+        BluetoothClass c = d.getBluetoothClass();
+        int kind = c == null ? 0 : c.getDeviceClass();
+        return kind == BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES || kind == BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET
+                || kind == BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE ? R.drawable.ic_headphones : R.drawable.ic_volume_up;
     }
 }
