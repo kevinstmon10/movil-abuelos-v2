@@ -82,7 +82,7 @@ final class AskBrain {
         AskIntents.Match m = understand(c, utterance);
         AskSafety.report(c, m, utterance);
         List<AbueloStore.ContactItem> people = callable(c);
-        LocalDateTime now = LocalDateTime.now(AskForecast.MADRID);
+        LocalDateTime now = LocalDateTime.now(AskForecast.zone());
         String name = AbueloStore.greetingName(c);
         switch (m.kind) {
             case HELP:

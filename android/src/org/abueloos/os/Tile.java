@@ -25,9 +25,10 @@ final class Tile {
     static final int COLUMNS = 2;
     /** Content tiles at most (5 on page 1, 5 on page 2), plus MÁS COSAS. */
     static final int MAX_TILES = 10; // built-in and custom buttons before optional shortcuts
-    static final int MAX_WITH_SHORTCUTS = MAX_TILES + 3;
+    static final int MAX_WITH_SHORTCUTS = MAX_TILES + 4;
     /** INTERNET, the simple browser: a phone-only key, added after family buttons and only when there is room. */
     static final String KEY_INTERNET = "internet";
+    static final String KEY_BLUETOOTH = "bluetooth";
 
     // Lowest priority. A custom button for the same package always takes precedence.
     static final Tile[] OPTIONAL_APPS = {
@@ -185,6 +186,9 @@ final class Tile {
             list.add(new Tile(KEY_INTERNET, R.string.tile_internet, R.drawable.nb_tile_web_news,
                     InternetActivity.class));
         }
+        if (AbueloStore.isTileEnabled(c, KEY_BLUETOOTH, true)) {
+            list.add(new Tile(KEY_BLUETOOTH, R.string.tile_bluetooth, R.drawable.mz_bluetooth, BluetoothActivity.class));
+        }
 
         for (Tile app : OPTIONAL_APPS) {
             if (!fitsApp(list, app)) continue;
@@ -244,7 +248,7 @@ final class Tile {
             if (!out.contains(k) && !KEY_MORE.equals(k)) out.add(k);
         }
         int max = MAX_TILES;
-        for (String shortcut : Arrays.asList(KEY_INTERNET, "youtube", "maps")) {
+        for (String shortcut : Arrays.asList(KEY_INTERNET, KEY_BLUETOOTH, "youtube", "maps")) {
             if (have.contains(shortcut)) max++;
         }
         return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;

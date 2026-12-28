@@ -11,6 +11,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.UserManager;
+import android.provider.Settings;
 import android.util.Log;
 
 import java.util.List;
@@ -41,7 +42,9 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             Manifest.permission.READ_MEDIA_IMAGES,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.READ_SMS
+            Manifest.permission.READ_SMS,
+            Manifest.permission.BLUETOOTH_CONNECT,
+            Manifest.permission.BLUETOOTH_SCAN
     };
 
     /** Safe system restrictions: NEVER include DISALLOW_ADJUST_VOLUME (which mutes master audio in AOSP). */
@@ -142,9 +145,13 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
                 DevicePolicyManager dpm = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
                 if (dpm != null) {
                     try {
-                        dpm.setTimeZone(component(context), "Europe/Madrid");
+                        // First hour for a phone still without network: Android refuses it while automatic.
+                        setClockAutomatic(context, dpm, false);
+                        String zone = intent.getStringExtra("zone");
+                        if (zone != null && !zone.isEmpty()) dpm.setTimeZone(component(context), zone);
                         dpm.setTime(component(context), epoch);
                     } catch (RuntimeException ignored) {}
+                    enforceClock(context);
                 }
             }
         }
@@ -154,6 +161,32 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
     public void onEnabled(Context context, Intent intent) {
         super.onEnabled(context, intent);
         applyPoliciesIfOwner(context);
+    }
+
+    /** 24-hour clock, and the date, hour and time zone always automatic. Writes only what changed. */
+    static void enforceClock(Context c) {
+        android.content.ContentResolver cr = c.getContentResolver();
+        try {
+            if (Settings.System.canWrite(c) && !"24".equals(Settings.System.getString(cr, Settings.System.TIME_12_24))) {
+                Settings.System.putString(cr, Settings.System.TIME_12_24, "24");
+            }
+            if (Settings.Global.getInt(cr, Settings.Global.AUTO_TIME, 0) == 1
+                    && Settings.Global.getInt(cr, Settings.Global.AUTO_TIME_ZONE, 0) == 1) return;
+            if (isDeviceOwner(c)) setClockAutomatic(c, c.getSystemService(DevicePolicyManager.class), true);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "clock settings refused", e);
+        }
+    }
+
+    private static void setClockAutomatic(Context c, DevicePolicyManager dpm, boolean on) {
+        ComponentName admin = component(c);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            dpm.setAutoTimeEnabled(admin, on);
+            dpm.setAutoTimeZoneEnabled(admin, on);
+        } else {
+            dpm.setGlobalSetting(admin, Settings.Global.AUTO_TIME, on ? "1" : "0");
+            dpm.setGlobalSetting(admin, Settings.Global.AUTO_TIME_ZONE, on ? "1" : "0");
+        }
     }
 
     // Android keeps control of every secure keyguard, including credentials added later.
@@ -199,6 +232,9 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                         && (Manifest.permission.POST_NOTIFICATIONS.equals(perm)
                         || Manifest.permission.READ_MEDIA_IMAGES.equals(perm))) continue;
+                // The same for the Bluetooth ones, which exist from Android 12.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                        && perm.startsWith("android.permission.BLUETOOTH_")) continue;
                 try {
                     dpm.setPermissionGrantState(admin, pkg, perm,
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
@@ -213,9 +249,7 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
                     dpm.addUserRestriction(admin, r);
                 } catch (RuntimeException ignored) {}
             }
-            try {
-                dpm.setTimeZone(admin, "Europe/Madrid");
-            } catch (RuntimeException ignored) {}
+            enforceClock(c);
 
             // 5. Force GPS Location ON for family safety & automatic Church/Mass geofence
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -300,6 +334,11 @@ public final class AbueloDeviceAdminReceiver extends DeviceAdminReceiver {
             } else {
                 String[] kiosk = LOCK_TASK_PACKAGES;
                 kiosk = RemoteApps.kioskPackages(c, kiosk);
+                if (BluetoothActivity.open) {
+                    // Android's pairing dialog belongs to Settings: allowed only while BLUETOOTH is open.
+                    kiosk = java.util.Arrays.copyOf(kiosk, kiosk.length + 1);
+                    kiosk[kiosk.length - 1] = "com.android.settings";
+                }
                 // Home and the service can resume together on a cold boot. Avoid repeating
                 // expensive device-policy writes when Android already has this exact set.
                 boolean update = true;

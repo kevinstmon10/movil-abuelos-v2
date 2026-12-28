@@ -33,7 +33,7 @@ public final class HomeSelfTest {
         eq(Tile.fitsApp(grid, maps), true);
         grid.add(Tile.more());
         eq(Tile.fitsApp(grid, maps), true);
-        grid.addAll(Collections.nCopies(3, Tile.more()));
+        grid.addAll(Collections.nCopies(4, Tile.more()));
         eq(Tile.fitsApp(grid, maps), false);
         if (failures > 0) {
             System.out.println("HOME SELFTEST FAILED: " + failures);
@@ -119,12 +119,13 @@ public final class HomeSelfTest {
         List<String> shown = Tile.orderKeys(present, null);
         eq(shown.containsAll(list("custom:a", "custom:b", "custom:c")), true);
         eq(shown.contains(Tile.KEY_INTERNET), true);
+        shown.add(Tile.KEY_BLUETOOTH);
         shown.add("youtube");
         shown.add("maps");
         List<List<String>> full = pagesOf(shown, null);
         eq(full.size(), 3);
         eq(full.get(1), list("camera", "lupa", "custom:a", "custom:b", "custom:c", "more"));
-        eq(full.get(2), list("internet", "youtube", "maps"));
+        eq(full.get(2), list("internet", "bluetooth", "youtube", "maps"));
         // The family's order never lists it: it still comes after their buttons.
         List<String> nine = withInternet(list("phone", "whatsapp", "photos", "ask", "radio", "camera", "lupa",
                 "custom:a", "custom:b"), true);

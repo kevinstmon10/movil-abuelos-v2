@@ -81,6 +81,7 @@
     <string name="family_toggle_youtube">YOUTUBE in Altro</string>
     <string name="family_toggle_maps">MAPPE in Altro</string>
     <string name="family_plain_labels">Schermata iniziale con pittogrammi e lettere minuscole</string>
+    <string name="family_toggle_ask_phones">Messaggio CHIEDI I NUMERI ALLA TUA FAMIGLIA (appare se non ci sono contatti)</string>
     <string name="family_section_contacts">Contatti</string>
     <string name="family_contacts_cloud">Questo telefono è collegato al cloud della famiglia: i suoi contatti si cambiano dalla app della famiglia.</string>
     <string name="family_contacts_none">Ancora nessun contatto salvato. I primi 3 appaiono come volti nella schermata iniziale.</string>

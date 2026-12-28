@@ -33,7 +33,7 @@ final class AskWeather {
     static AskForecast.Day day(double lat, double lon, boolean tomorrow) {
         List<AskForecast.Point> pts = points(lat, lon);
         if (pts == null) return null;
-        LocalDate today = LocalDate.now(AskForecast.MADRID);
+        LocalDate today = LocalDate.now(AskForecast.zone());
         return AskForecast.summarize(pts, tomorrow ? today.plusDays(1) : today, System.currentTimeMillis());
     }
 

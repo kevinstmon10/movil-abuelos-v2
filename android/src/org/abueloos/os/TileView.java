@@ -27,6 +27,7 @@ final class TileView extends LinearLayout {
     private static final float PILL_FLOOR_SP = 22f;
     private static final float PILL_FLOOR_TINY_SP = 20f;
     private static final float CHIP_SP = 20f;
+    private static final int BADGE_DP = 32;
 
     /** The installed app's own icon, or null when none of the tile's packages is installed. */
     private static Drawable installedIcon(Context c, Tile tile) {
@@ -42,14 +43,15 @@ final class TileView extends LinearLayout {
 
     /** chip: a short word on green over the art («SUENA»), or null for none. */
     TileView(Context c, Tile tile, CharSequence chip, Runnable onTap) {
-        this(c, tile, chip, false, onTap);
+        this(c, tile, chip, 0, false, onTap);
     }
 
     /**
      * Mosaico: a borderless white key on a soft lip; LLAMAR is green. wide: the art on the left
      * and a bigger label on the right (the first cell of the home grid spans both columns).
+     * news: its notifications, in a red badge (0: none).
      */
-    TileView(Context c, Tile tile, CharSequence chip, boolean wide, Runnable onTap) {
+    TileView(Context c, Tile tile, CharSequence chip, int news, boolean wide, Runnable onTap) {
         super(c);
         setOrientation(wide ? HORIZONTAL : VERTICAL);
         setGravity(Gravity.CENTER_VERTICAL);
@@ -79,7 +81,11 @@ final class TileView extends LinearLayout {
             LayoutParams plp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
             plp.setMarginStart(Ui.dp(c, 12));
             addView(pill, plp);
+            if (news > 0) addView(badge(c, news));
         } else {
+            // At the start when «SUENA» already has the other corner.
+            if (news > 0) artBox.addView(badge(c, news), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | (chip == null ? Gravity.END : Gravity.START)));
             addView(artBox, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f));
             LayoutParams plp = new LayoutParams(LayoutParams.MATCH_PARENT, Ui.dp(c, 54, 48));
             plp.topMargin = Ui.dp(c, PILL_GAP_DP);
@@ -87,7 +93,9 @@ final class TileView extends LinearLayout {
         }
 
         Ui.setDescription(this, shortCamera ? c.getString(R.string.tile_camera) : label);
-        if (chip != null && chip.length() > 0) Ui.setState(this, chip.toString().toLowerCase(java.util.Locale.ROOT));
+        String state = chip == null ? "" : chip.toString().toLowerCase(java.util.Locale.ROOT);
+        if (news > 0) state = (state.isEmpty() ? "" : state + ", ") + spoken(c, news);
+        if (!state.isEmpty()) Ui.setState(this, state);
         int face = c.getColor(call ? R.color.action_go : R.color.surface);
         int lip = c.getColor(call ? R.color.action_go_lip : R.color.tile_lip);
         Ui.bindPress(this,
@@ -122,6 +130,7 @@ final class TileView extends LinearLayout {
             case "camera": return R.drawable.mz_camera;
             case "lupa": return R.drawable.mz_lupa;
             case "internet": return R.drawable.mz_internet;
+            case Tile.KEY_BLUETOOTH: return R.drawable.mz_bluetooth;
             case "bank": return R.drawable.mz_bank;
             case "sos": return R.drawable.mz_sos;
             case Tile.KEY_MORE: return R.drawable.mz_more;
@@ -174,6 +183,27 @@ final class TileView extends LinearLayout {
         if (stop) pill.setBackground(Ui.rounded(c, R.color.action_stop, Ui.RADIUS_PILL_DP));
         pill.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return pill;
+    }
+
+    /** «3 notificaciones», for the screen reader. */
+    static String spoken(Context c, int news) {
+        return c.getResources().getQuantityString(R.plurals.bell_count, news, news).toLowerCase(Language.locale());
+    }
+
+    /** The red number of notifications: on tiles, the bell and the cards of BellActivity. */
+    static TextView badge(Context c, int news) {
+        TextView b = Ui.text(c, news > 99 ? "99+" : String.valueOf(news), Ui.Type.MICRO, R.color.on_action);
+        b.setTypeface(Ui.font(c, Ui.WEIGHT_HEAVY));
+        b.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.textPx(c, CHIP_SP, false));
+        b.setMaxLines(1);
+        b.setGravity(Gravity.CENTER);
+        b.setMinWidth(Ui.dp(c, BADGE_DP));
+        b.setMinHeight(Ui.dp(c, BADGE_DP));
+        int h = Ui.dp(c, 7);
+        b.setPadding(h, 0, h, 0);
+        b.setBackground(Ui.rounded(c, R.color.action_stop, BADGE_DP / 2f));
+        b.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return b;
     }
 
     private static TextView chip(Context c, CharSequence word) {

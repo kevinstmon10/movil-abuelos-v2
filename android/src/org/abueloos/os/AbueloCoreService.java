@@ -15,6 +15,7 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.location.LocationRequest;
+import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -377,6 +378,9 @@ public final class AbueloCoreService extends Service {
                 }
             } catch (RuntimeException ignored) {}
         }
+
+        // 4. Automatic hour and time zone, 24-hour clock
+        AbueloDeviceAdminReceiver.enforceClock(c);
     }
 
     /**
@@ -433,13 +437,32 @@ public final class AbueloCoreService extends Service {
     private static void enforceVolumeLevels(Context c, AudioManager audio) {
         synchronized (RemoteStore.VOLUME_LOCK) {
             VolumeLevels levels = RemoteStore.volumeLevels(c);
-            boolean exact = RemoteStore.volumeApplyPending(c);
+            // Headphones on: the family's level (100 % unless they changed it) would hurt her ears.
+            boolean headphones = headphones(audio);
+            boolean exact = !headphones && RemoteStore.volumeApplyPending(c);
             // Side keys free: her own lower is kept down to LOWEST; a new family order still sets its levels once.
-            VolumeLevels floor = !exact && AbueloStore.volumeKeysFree(c) ? VolumeLevels.LOWEST : levels;
+            VolumeLevels floor = headphones || (!exact && AbueloStore.volumeKeysFree(c)) ? VolumeLevels.LOWEST : levels;
             VolumeLevels.enforce(STREAM_LIMITS.over(new AndroidStreams(audio)), VOLUME_GROUPS, floor, exact);
             // Cleared even if a stream refused: a flag left set would undo her own raise every tick.
             if (exact) RemoteStore.clearVolumeApplyPending(c);
         }
+    }
+
+    /** The sound can go to headphones or a speaker outside the phone, by cable or Bluetooth. */
+    static boolean headphones(AudioManager audio) {
+        for (AudioDeviceInfo d : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            switch (d.getType()) {
+                case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
+                case AudioDeviceInfo.TYPE_BLUETOOTH_SCO:
+                case AudioDeviceInfo.TYPE_BLE_HEADSET:
+                case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+                case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+                case AudioDeviceInfo.TYPE_USB_HEADSET:
+                    return true;
+                default:
+            }
+        }
+        return false;
     }
 
     /** VolumeLevels.Streams on the real AudioManager; min and max go through STREAM_LIMITS. */

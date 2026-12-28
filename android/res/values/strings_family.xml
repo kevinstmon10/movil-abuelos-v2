@@ -93,6 +93,7 @@
     <string name="family_toggle_youtube">YOUTUBE en Más cosas</string>
     <string name="family_toggle_maps">MAPAS en Más cosas</string>
     <string name="family_plain_labels">Inicio con pictogramas y minúsculas</string>
+    <string name="family_toggle_ask_phones">Mensaje PIDE A TU FAMILIA SUS TELÉFONOS (sale si no hay contactos)</string>
     <string name="family_section_contacts">Contactos</string>
     <string name="family_contacts_cloud">Este móvil está conectado a la nube de la familia: sus contactos se cambian desde la app de la familia.</string>
     <string name="family_contacts_none">Todavía no hay contactos guardados. Los 3 primeros salen como caras en la pantalla de inicio.</string>

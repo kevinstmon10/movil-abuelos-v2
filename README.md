@@ -85,6 +85,21 @@ de la hora), **sin la app de la familia y sin nube**. Probado en un Samsung Gala
 - «Voz al tocar los botones»: se puede apagar. Las llamadas, las medicinas y la batería baja se oyen siempre.
 - «Botones de volumen: subir y bajar»: la persona mayor puede cambiar el volumen, sin bajar de un mínimo seguro.
 
+**Notificaciones de las apps (campanita)**
+- Cada app de su inicio lleva en rojo el número de notificaciones que tiene, y al lado de las caras sale una campanita
+  con el total. Al tocarla se ve una tarjeta por app con las dos últimas: un toque abre la app. Las llamadas perdidas y los SMS siguen saliendo aparte, arriba.
+
+**Mensaje «PIDE A TU FAMILIA SUS TELÉFONOS»**
+- Sale cuando no hay contactos. Se puede quitar en FAMILIA, y los botones ocupan su sitio.
+
+**Hora**
+- La hora y la zona horaria son siempre automáticas, y el reloj siempre es de 24 horas. Si alguien lo cambia, EasyOS lo repone.
+
+**Bluetooth**
+- Botón BLUETOOTH: enciende el Bluetooth, busca audífonos y bocinas y los conecta con un toque. Se puede ocultar en FAMILIA.
+- Si un aparato ya guardado no se conecta, hay que apagarlo y encenderlo: Android no deja conectarlo desde otra app.
+- Con audífonos o bocina conectados, el volumen se puede bajar siempre y EasyOS no lo sube al nivel de la familia.
+
 **Mantenimiento sin ordenador**
 - «Abrir Play Store» y «Ver apps con actualizaciones», dentro de la ventana de mantenimiento de 15 minutos.
 - Reinicio automático una vez a la semana, de madrugada (03:30-04:00), solo con la pantalla apagada, sin llamada y sin

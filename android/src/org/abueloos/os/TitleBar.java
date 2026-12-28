@@ -9,7 +9,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
-import android.text.format.DateFormat;
 import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -179,8 +178,7 @@ public final class TitleBar extends LinearLayout {
     public void refresh(Intent battery) {
         Context c = getContext();
         Calendar now = Calendar.getInstance();
-        String pattern = DateFormat.is24HourFormat(c) ? "HH:mm" : "h:mm";
-        time.setText(new SimpleDateFormat(pattern, Language.locale()).format(now.getTime()));
+        time.setText(new SimpleDateFormat("HH:mm", Language.locale()).format(now.getTime()));
 
         Intent status = battery != null ? battery : StatusCenter.stickyBattery(c);
         int pct = StatusCenter.batteryPercent(status);

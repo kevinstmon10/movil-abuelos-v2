@@ -108,6 +108,7 @@ adb shell appops set "$PKG" WRITE_SETTINGS allow >/dev/null 2>&1 || true
 adb shell appops set "$PKG" SCHEDULE_EXACT_ALARM allow >/dev/null 2>&1 || true
 adb shell appops set "$PKG" GET_USAGE_STATS allow >/dev/null 2>&1 || true # modo niño: minutos por app
 adb shell cmd notification allow_dnd "$PKG" >/dev/null 2>&1 || true
+adb shell cmd notification allow_listener "$PKG/$PKG.Bell" >/dev/null 2>&1 || true # campanita de avisos
 adb shell dumpsys deviceidle whitelist "+$PKG" >/dev/null 2>&1 || true
 
 echo "==> 7. Ajustes de fluidez, pantalla sin bloqueo intermedio (Efecto Móvil de Tapa) y sincronización horaria..."
@@ -123,7 +124,9 @@ adb shell settings put global airplane_mode_radios "bluetooth,uwb,wimax"
 adb shell settings put secure volume_hush_gesture 0
 
 EPOCH_MS="$(python3 -c 'import time; print(int(time.time() * 1000))')"
-adb shell am broadcast -a org.abueloos.os.SYNC_TIME -n "$ADMIN" --el epoch_ms "$EPOCH_MS" >/dev/null 2>&1 || true
+# La hora y la zona de este ordenador, hasta que el móvil las tome solo de la red.
+ZONE="$(readlink /etc/localtime | sed 's#.*zoneinfo/##' || true)"
+adb shell am broadcast -a org.abueloos.os.SYNC_TIME -n "$ADMIN" --el epoch_ms "$EPOCH_MS" --es zone "'$ZONE'" >/dev/null 2>&1 || true
 
 echo "==> 8. Silenciando avisos molestos de fábrica (Consejos Moto, YouTube, Fotos)..."
 for noisy in com.motorola.moto com.motorola.actions com.motorola.genie com.google.android.youtube com.google.android.apps.photos; do

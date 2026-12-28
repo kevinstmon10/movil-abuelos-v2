@@ -47,6 +47,8 @@ public final class AbueloInCallService extends InCallService {
     private static final long AUTO_ANSWER_DELAY_MS = 4000L;
     /** The ringing call whose name was said; its sentence is cut when she answers or it stops ringing. */
     private Call announcing;
+    /** The call EasyOS picked up by itself («descolgar solo»). */
+    private Call autoAnswered;
 
     private final Call.Callback callCallback = new Call.Callback() {
         @Override
@@ -60,7 +62,8 @@ public final class AbueloInCallService extends InCallService {
                 currentCallWasAnswered = true;
                 NoticeCenter.clearMissedCallsForNumber(AbueloInCallService.this, callerNumber(call));
                 if (AbueloStore.autoSpeakerOnCall(AbueloInCallService.this)) {
-                    setSpeakerphone(true);
+                    // Headphones take the call, except one that picked up by itself: she may not have them on.
+                    setSpeakerphone(call == autoAnswered || !bluetoothForCalls());
                 } else {
                     updateProximityLock(false);
                 }
@@ -217,6 +220,7 @@ public final class AbueloInCallService extends InCallService {
                 handler.postDelayed(() -> {
                     if (activeCall == call && call.getState() == Call.STATE_RINGING
                             && !StatusCenter.privateLock(this) && !AbueloStore.isTemporaryQuietActive(this)) {
+                        autoAnswered = call;
                         answerCurrentCall();
                         setSpeakerphone(true);
                     }
@@ -304,9 +308,15 @@ public final class AbueloInCallService extends InCallService {
 
     @SuppressWarnings("deprecation")
     public void setSpeakerphone(boolean speaker) {
-        setAudioRoute(speaker ? CallAudioState.ROUTE_SPEAKER : CallAudioState.ROUTE_EARPIECE);
+        setAudioRoute(speaker ? CallAudioState.ROUTE_SPEAKER
+                : bluetoothForCalls() ? CallAudioState.ROUTE_BLUETOOTH : CallAudioState.ROUTE_WIRED_OR_EARPIECE);
         updateProximityLock(speaker);
         notifyUi(false);
+    }
+
+    private boolean bluetoothForCalls() {
+        CallAudioState state = getCallAudioState();
+        return state != null && (state.getSupportedRouteMask() & CallAudioState.ROUTE_BLUETOOTH) != 0;
     }
 
     public boolean isSpeakerOn() {

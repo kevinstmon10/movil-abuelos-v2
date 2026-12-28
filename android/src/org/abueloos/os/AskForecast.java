@@ -16,7 +16,10 @@ import java.util.Map;
  * the day is the Madrid day.
  */
 final class AskForecast {
-    static final ZoneId MADRID = ZoneId.of("Europe/Madrid");
+    /** The phone's own zone, read each time: it changes when she travels. */
+    static ZoneId zone() {
+        return ZoneId.systemDefault();
+    }
     /** Below this the advice is to put a coat on (brief: coat if < 12 C). */
     static final int COAT_BELOW_C = 12;
     static final int VERY_COLD_BELOW_C = 5;
@@ -104,14 +107,14 @@ final class AskForecast {
         List<Point> hours = new ArrayList<>();
         Point current = null;
         for (Point p : points) {
-            ZonedDateTime t = Instant.ofEpochMilli(p.epochMs).atZone(MADRID);
+            ZonedDateTime t = Instant.ofEpochMilli(p.epochMs).atZone(zone());
             if (!t.toLocalDate().equals(date)) continue;
             if (p.epochMs + 3_600_000L <= nowMs) continue; // that hour is over
             hours.add(p);
             if (current == null) current = p;
         }
         if (hours.isEmpty()) return null;
-        boolean isToday = Instant.ofEpochMilli(nowMs).atZone(MADRID).toLocalDate().equals(date);
+        boolean isToday = Instant.ofEpochMilli(nowMs).atZone(zone()).toLocalDate().equals(date);
         double min = Double.MAX_VALUE;
         double max = -Double.MAX_VALUE;
         Map<String, Integer> skyCount = new HashMap<>();
@@ -121,7 +124,7 @@ final class AskForecast {
         boolean snow = false;
         boolean storm = false;
         for (Point p : hours) {
-            int h = Instant.ofEpochMilli(p.epochMs).atZone(MADRID).getHour();
+            int h = Instant.ofEpochMilli(p.epochMs).atZone(zone()).getHour();
             min = Math.min(min, p.tempC);
             max = Math.max(max, p.tempC);
             boolean daytime = h >= DAY_FROM_HOUR && h < DAY_UNTIL_HOUR;

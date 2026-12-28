@@ -94,6 +94,10 @@ public class HomeActivity extends Activity {
     private boolean featured;
     private Header header;
     private FrameLayout slotBox;
+    /** The bell beside the slot, or null with no notifications; the count of each app by tile key. */
+    private View bellKey;
+    private Map<String, Integer> news = new java.util.HashMap<>();
+    private static final int BELL_DP = 72;
     private View splash;
     private int page = PAGE_FIRST;
     private long lastLaunchAt;
@@ -296,6 +300,9 @@ public class HomeActivity extends Activity {
         if (page >= pages.size()) page = PAGE_FIRST;
         boolean radioOnSecondPage = pages.size() > 1 && pages.get(1).contains("radio");
 
+        news = Bell.counts(this);
+        bellKey = null;
+
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         if (page == PAGE_FIRST) {
@@ -304,9 +311,18 @@ public class HomeActivity extends Activity {
                     Header.heightPx(this)));
             slotBox = new FrameLayout(this);
             LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    Ui.dp(this, SLOT_DP, featured&&Ui.usableSizeDp(this)[1]<620?102:SLOT_COMPACT_DP));
+                    slotHeightPx());
             slp.topMargin = gap;
-            col.addView(slotBox, slp);
+            LinearLayout slotRow = new LinearLayout(this);
+            slotRow.addView(slotBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+            if (newsTotal() > 0) {
+                bellKey = bellKey();
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(this, BELL_DP),
+                        ViewGroup.LayoutParams.MATCH_PARENT);
+                blp.setMarginStart(gap);
+                slotRow.addView(bellKey, blp);
+            }
+            col.addView(slotRow, slp);
             col.addView(grid, weighted(gap));
             fillGrid(grid, pages.get(0), tiles, radioOnSecondPage);
         } else {
@@ -410,8 +426,48 @@ public class HomeActivity extends Activity {
         if (tile == null) return new Space(this);
         // SUENA on the tile that holds RADIO: RADIO itself, or MÁS COSAS when RADIO is on page 2 (D11).
         boolean chip = RadioActivity.isOn() && ("radio".equals(key) || (Tile.KEY_MORE.equals(key) && radioOnSecondPage));
-        return new TileView(this, tile, chip ? getString(R.string.home_chip_playing) : null, wide,
+        return new TileView(this, tile, chip ? getString(R.string.home_chip_playing) : null, newsOf(key), wide,
                 () -> launchTile(tile));
+    }
+
+    /** An app's notifications; MÁS COSAS has those of the pages after this one. */
+    private int newsOf(String key) {
+        if (!Tile.KEY_MORE.equals(key)) return news.getOrDefault(key, 0);
+        List<List<String>> pages = Tile.pages(tileKeys(tiles()));
+        int n = 0;
+        for (int p = page + 1; p < pages.size(); p++) for (String k : pages.get(p)) n += news.getOrDefault(k, 0);
+        return n;
+    }
+
+    private int newsTotal() {
+        int n = 0;
+        for (int i : news.values()) n += i;
+        return n;
+    }
+
+    private void openBell() {
+        if (takeLaunchSlot()) startActivity(new Intent(this, BellActivity.class));
+    }
+
+    /** The narrow white key beside the slot: a bell with the total in red. */
+    private View bellKey() {
+        FrameLayout key = new FrameLayout(this);
+        int pad = Ui.dp(this, 6);
+        key.setPadding(pad, pad, pad, pad + Ui.dp(this, Ui.LIP_DP));
+        ImageView icon = new ImageView(this);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        icon.setImageDrawable(Ui.icon(this, R.drawable.ic_bell, R.color.icon_internet, 44));
+        key.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.CENTER));
+        key.addView(TileView.badge(this, newsTotal()), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
+        Ui.setDescription(key, TileView.spoken(this, newsTotal()));
+        bindKey(key, R.color.surface, R.color.ink, R.color.ink, this::openBell);
+        return key;
+    }
+
+    /** No faces and the family hid «PIDE A TU FAMILIA»: the calm slot has nothing to show. */
+    private boolean calmSlotEmpty() {
+        return !AbueloStore.isTileEnabled(this, "family_ask", true) && AbueloStore.faceContacts(this).isEmpty();
     }
 
     private Map<String, Tile> tiles() {
@@ -436,6 +492,8 @@ public class HomeActivity extends Activity {
         for (Tile t : Tile.homeTiles(this)) {
             k.append(t.key).append('|').append(t.label(this)).append('|').append(t.target()).append(',');
         }
+        k.append("bell").append(new java.util.TreeMap<>(Bell.counts(this)));
+        k.append(AbueloStore.isTileEnabled(this, "family_ask", true));
         k.append(RadioActivity.isOn() ? "radio-on" : "radio-off");
         return k.toString();
     }
@@ -470,6 +528,10 @@ public class HomeActivity extends Activity {
     // Status slot (§5.7, §6.2)
     // =============================================================================================
 
+    private int slotHeightPx() {
+        return Ui.dp(this, SLOT_DP, featured && Ui.usableSizeDp(this)[1] < 620 ? 102 : SLOT_COMPACT_DP);
+    }
+
     /** Re-reads the slot and swaps its content only when what it must show changed. */
     private void refreshSlot() {
         if (slotBox == null) return;
@@ -491,6 +553,18 @@ public class HomeActivity extends Activity {
             case MAINTENANCE: content = maintenanceCard(); break;
             default: content = facesRow(); break;
         }
+        // An empty calm slot gives its place to the tiles; with notifications it is a low bell bar.
+        boolean empty = state == StatusCenter.Slot.CALM && calmSlotEmpty();
+        if (empty && bellKey != null) {
+            content = Ui.key(this, Key.Kind.NEUTRAL, Key.Size.CARD, R.drawable.ic_bell,
+                    getResources().getQuantityString(R.plurals.bell_count, newsTotal(), newsTotal()), null,
+                    this::openBell).soft();
+        }
+        if (bellKey != null) bellKey.setVisibility(empty ? View.GONE : View.VISIBLE);
+        View slotRow = (View) slotBox.getParent();
+        slotRow.setVisibility(empty && bellKey == null ? View.GONE : View.VISIBLE);
+        slotRow.getLayoutParams().height = empty ? Key.Size.CARD.heightPx(this) : slotHeightPx();
+        slotRow.requestLayout();
         slotBox.removeAllViews();
         slotBox.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
@@ -688,7 +762,8 @@ public class HomeActivity extends Activity {
         boolean compact = Ui.isCompact(this);
         int columnDp = Ui.usableSizeDp(this)[0] - 2 * (compact ? PAGE_SIDE_COMPACT_DP : PAGE_SIDE_DP)
                 - 2 * SLOT_PAD_DP - SLOT_ICON_DP - SLOT_ICON_GAP_DP
-                - (asKey ? SLOT_CHEVRON_DP + SLOT_CHEVRON_GAP_DP : 0);
+                - (asKey ? SLOT_CHEVRON_DP + SLOT_CHEVRON_GAP_DP : 0)
+                - (bellKey == null ? 0 : BELL_DP + 12);
         return need <= Ui.dp(this, columnDp);
     }
 
@@ -705,9 +780,11 @@ public class HomeActivity extends Activity {
         String l1 = getString(R.string.home_maintenance_1);
         String l2 = getString(R.string.home_maintenance_2);
         String l3 = getString(R.string.home_maintenance_3);
-        texts.addView(fixedText(l1, 22f, Ui.WEIGHT_HEAVY, R.color.info_ink));
-        texts.addView(fixedText(l2, 22f, Ui.WEIGHT_HEAVY, R.color.info_ink));
-        texts.addView(fixedText(l3, 22f, Ui.WEIGHT_BOLD, R.color.info_ink));
+        for (String l : new String[]{l1, l2, l3}) {
+            TextView t = fixedText(l, 22f, l == l3 ? Ui.WEIGHT_BOLD : Ui.WEIGHT_HEAVY, R.color.info_ink);
+            shrinkTo(t, 18f, 22f); // the bell beside it takes some width
+            texts.addView(t);
+        }
         card.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         card.addView(chevron(R.color.info_ink));
         Ui.setDescription(card, l1 + " " + l2 + ". " + l3);
@@ -768,6 +845,7 @@ public class HomeActivity extends Activity {
         LinearLayout inner = new LinearLayout(this);
         inner.setOrientation(LinearLayout.VERTICAL);
         inner.setGravity(Gravity.CENTER);
+        inner.setClipToPadding(false); // with the bell beside, the photo is wider than the padded key
         int side = Ui.dp(this, 6);
         inner.setPadding(side, Ui.dp(this, 8, 6), side, Ui.dp(this, Ui.LIP_DP) + Ui.dp(this, 10, 6));
 

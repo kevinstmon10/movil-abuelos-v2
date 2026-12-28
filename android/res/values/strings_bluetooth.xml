@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BLUETOOTH (BluetoothActivity) and its two family-panel lines. -->
+<resources>
+    <string name="tile_bluetooth">BLUETOOTH</string>
+    <string name="bt_search">BUSCAR</string>
+    <string name="bt_searching">Buscando… Enciende tus audífonos o bocina.</string>
+    <string name="bt_pick">Toca el que quieras conectar.</string>
+    <string name="bt_none_new">No encuentro ninguno nuevo. Ponlo en modo emparejar y toca BUSCAR.</string>
+    <string name="bt_search_failed">No he podido buscar. Toca BUSCAR otra vez.</string>
+    <string name="bt_turning_on">Encendiendo el Bluetooth…</string>
+    <string name="bt_missing">Este móvil no tiene Bluetooth.</string>
+    <string name="bt_no_permission">Falta el permiso de Bluetooth. Pide ayuda a tu familia.</string>
+    <string name="bt_pairing">Conectando con %1$s. Si sale un aviso, di que sí.</string>
+    <string name="bt_connecting">Conectando con %1$s. Tiene que estar encendido y cerca.</string>
+    <string name="bt_switch_on">%1$s está guardado. Apágalo y enciéndelo: se conecta solo.</string>
+    <string name="bt_pair_failed">No he podido conectar %1$s. Ponlo en modo emparejar y tócalo otra vez.</string>
+    <string name="bt_connected_spoken">Conectado a %1$s.</string>
+    <string name="bt_already">%1$s ya está conectado.</string>
+    <string name="bt_state_on">Conectado</string>
+    <string name="bt_state_wait">Conectando…</string>
+    <string name="bt_state_saved">Guardado</string>
+    <string name="bt_state_new">Nuevo</string>
+    <string name="family_toggle_bluetooth">Botón BLUETOOTH en inicio</string>
+    <string name="family_open_bluetooth">Abrir el Bluetooth de Android (olvidar aparatos)</string>
+</resources>

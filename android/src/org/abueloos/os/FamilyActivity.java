@@ -808,6 +808,8 @@ public class FamilyActivity extends Activity {
         boolean simple = AbueloStore.isTileEnabled(this, "plain_labels", false);
         addToggle(col, R.string.family_plain_labels, simple,
                 () -> AbueloStore.setTileEnabled(this, "plain_labels", !simple));
+        boolean ask = AbueloStore.isTileEnabled(this, "family_ask", true);
+        addToggle(col, R.string.family_toggle_ask_phones, ask, () -> AbueloStore.setTileEnabled(this, "family_ask", !ask));
         if (!KidMode.on(this)) {
             boolean bankOn = AbueloStore.isTileEnabled(this, "bank", false);
             addToggle(col, R.string.family_toggle_bank, bankOn, () -> AbueloStore.setTileEnabled(this, "bank", !bankOn));
@@ -824,6 +826,9 @@ public class FamilyActivity extends Activity {
             internet.setText(getString(R.string.family_toggle_state, getString(R.string.family_toggle_internet),
                     getString(R.string.family_internet_no_room)));
         }
+        boolean bluetoothOn = AbueloStore.isTileEnabled(this, Tile.KEY_BLUETOOTH, true);
+        addToggle(col, R.string.family_toggle_bluetooth, bluetoothOn,
+                () -> AbueloStore.setTileEnabled(this, Tile.KEY_BLUETOOTH, !bluetoothOn));
         java.util.List<Tile> visible = Tile.homeTiles(this);
         for (Tile app : Tile.OPTIONAL_APPS) {
             if ((app.launchIntent(this) == null && !"youtube".equals(app.key))
@@ -868,6 +873,10 @@ public class FamilyActivity extends Activity {
             startActivityForResult(req, DIALER_ROLE_REQUEST);
         });
         addBrowserRole(col);
+        if (!Bell.granted(this)) {
+            addButton(col, getString(R.string.family_bell_allow),
+                    () -> open(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+        }
 
         col = addGroup(parent, R.string.family_group_tests, R.string.family_group_tests_hint);
         LinearLayout tests = new LinearLayout(this);
@@ -907,6 +916,8 @@ public class FamilyActivity extends Activity {
         addToggle(col, R.string.family_toggle_weekly_restart, restartOn,
                 () -> AbueloStore.setWeeklyRestartOn(this, !restartOn));
         addButton(col, getString(R.string.family_open_settings), () -> open(new Intent(Settings.ACTION_SETTINGS)));
+        addButton(col, getString(R.string.family_open_bluetooth),
+                () -> open(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
         addButton(col, getString(R.string.family_open_play_store), () -> openPlayStore(false));
         addButton(col, getString(R.string.family_update_apps), () -> openPlayStore(true));
         addButton(col, getString(R.string.family_change_launcher), () -> open(new Intent(Settings.ACTION_HOME_SETTINGS)));

@@ -729,8 +729,10 @@ public final class Ui {
                 || code == android.view.KeyEvent.KEYCODE_VOLUME_MUTE
                 || code == android.view.KeyEvent.KEYCODE_VOLUME_UP) {
             if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
-                if (AbueloStore.volumeKeysFree(c) && code != android.view.KeyEvent.KEYCODE_VOLUME_MUTE) {
-                    // The family switched the side keys on: up and down, with Android's slider so she sees it.
+                if ((AbueloStore.volumeKeysFree(c)
+                        || AbueloCoreService.headphones(c.getSystemService(AudioManager.class)))
+                        && code != android.view.KeyEvent.KEYCODE_VOLUME_MUTE) {
+                    // The family switched the side keys on, or she wears headphones: up and down, with Android's slider so she sees it.
                     adjustSoundingVolume(c, code == android.view.KeyEvent.KEYCODE_VOLUME_UP
                             ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI);
                     AbueloCoreService.enforceSafeState(c, "hardware_vol_key"); // never below LOWEST

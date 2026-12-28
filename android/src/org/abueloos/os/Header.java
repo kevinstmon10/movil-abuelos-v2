@@ -3,7 +3,6 @@ package org.abueloos.os;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
-import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -172,8 +171,7 @@ final class Header {
     void refreshClock() {
         Calendar now = Calendar.getInstance();
         // es-ES writes «8:05», not «08:05»: the leading zero costs 20 dp the right column needs.
-        String pattern = DateFormat.is24HourFormat(c) ? "H:mm" : "h:mm";
-        clock.setText(new SimpleDateFormat(pattern, Language.locale()).format(now.getTime()));
+        clock.setText(new SimpleDateFormat("H:mm", Language.locale()).format(now.getTime()));
         String day = new SimpleDateFormat("EEEE", Language.locale()).format(now.getTime());
         weekday.setText(day.substring(0, 1).toUpperCase(Language.locale()) + day.substring(1));
         date.setText(new SimpleDateFormat(Language.italian() ? "d MMMM" : "d 'de' MMMM", Language.locale()).format(now.getTime()));

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bell (Bell, BellActivity) and its family-panel button. -->
+<resources>
+    <string name="bell_title">NOTIFICHE</string>
+    <string name="bell_none">Nessuna notifica.</string>
+    <string name="bell_clear">ELIMINA TUTTE</string>
+    <plurals name="bell_count">
+        <item quantity="one">%d NOTIFICA</item>
+        <item quantity="other">%d NOTIFICHE</item>
+    </plurals>
+    <string name="family_bell_allow">Attiva la campanella delle notifiche delle app</string>
+</resources>
